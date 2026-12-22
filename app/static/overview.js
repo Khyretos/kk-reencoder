@@ -109,7 +109,10 @@
             if (i) for (let x = Date.parse(all[i - 1].date) + 864e5; x < at; x += 864e5) d.push([x, all[i - 1].saved_bytes, 0]);
             d.push([at, p.saved_bytes, p.files]);
         });
-        const since = days && d.length ? d[d.length - 1][0] - (days - 1) * 864e5 : 0;
+        // and on to today (the days are in UTC), so "30 days" means the last 30 and not the last 30 with work in them
+        const today = Math.floor(Date.now() / 864e5) * 864e5;
+        if (d.length) for (let x = d[d.length - 1][0] + 864e5; x <= today; x += 864e5) d.push([x, d[d.length - 1][1], 0]);
+        const since = days ? today - (days - 1) * 864e5 : 0;
         const pts = d.filter(p => p[0] >= since);
         const day = x => new Date(x).toLocaleDateString([], { day: 'numeric', month: 'short', timeZone: 'UTC' });
         const max = Math.max(1, ...pts.map(p => p[1]));

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.4
+
+- Taking a series out of the queue says so when it did not work, instead of saying it is out.
+- "7 days" and "30 days" on the overview count back from today, not from the last day with an encode.
+
 ## 1.1.3
 
 - The designer's full effects are back: series, libraries and figures rise and tilt with light following the mouse, rows light up and slide, buttons and links lift, and a soft light lies behind the page. It drifts only while something is encoding.

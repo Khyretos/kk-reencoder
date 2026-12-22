@@ -90,8 +90,12 @@
       return;
     }
     const out = btn.dataset.do === 'out';
-    await post('/api/folder', Object.assign({ paused: out }, target)).catch(() => {});
-    if (out) KKUi.toast(`${title(target.folder)} is out of the queue.`);
+    try {
+      await post('/api/folder', Object.assign({ paused: out }, target));
+      if (out) KKUi.toast(`${title(target.folder)} is out of the queue.`);
+    } catch (e) {
+      KKUi.toast(`${title(target.folder)} is ${out ? 'still in' : 'not back in'} the queue: ${e.status ? e.message : 'no answer from the server'}.`);
+    }
     load();
     if (window.refreshFolders) window.refreshFolders();
   }
