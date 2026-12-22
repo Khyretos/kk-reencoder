@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- New look for both pages: one header, fewer words, filter chips with counts, and four themes (Light, Dark, Kompas light, Kompas dark) or follow the device. The themes are the same files as on the main site, so the pages match. The old System, Dark, Light and Grey choice is replaced.
+- No hidden limits: the queue lists every series (it stopped at 200) and the biggest savings on the overview open in full.
+- `python3 tests/ui/demo.py` runs the page with made-up data, for screenshots and UI checks.
+
 ## 1.0.1 (2026-11-22)
 
 - Damaged originals are no longer re-encoded. Since 2026-11-07 a copy that came out shorter than the file says was kept with the note "the original is cut off ... the copy has all of it". Those originals were partial downloads: video that stops before the audio, or holes with no video for seconds to minutes. The copy carried the same damage, played as cut video with the audio out of step, and Finalize then deleted the only original. Now every original's video packets are read before encoding (a few seconds, no decoding), and one with a hole longer than 2 s, or video that ends more than 2 s before the length the file states, is skipped with "the original looks damaged (...); it is left as it is, re-download it".

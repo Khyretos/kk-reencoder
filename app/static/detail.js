@@ -14,6 +14,8 @@ window.KKDetail = {
     this.onChange = onChange;
     
     document.getElementById('detail-title').textContent = folder.split('/').pop();
+    document.getElementById('detail-sum').textContent = '';
+    document.getElementById('detail-json').href = '/api/report?library=' + encodeURIComponent(library) + '&folder=' + encodeURIComponent(folder);
     const dlg = document.getElementById('detail');
     // start fresh every time: no comparison, rows or buttons left over from the previous series
     this.clear();
@@ -49,12 +51,7 @@ window.KKDetail = {
   },
 
   formatBytes: function(bytes) {
-    if (bytes === null || bytes === undefined) return '';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-    if (!bytes || bytes < 1) return "0 B";
-    const i = Math.min(4, Math.floor(Math.log(bytes) / Math.log(k)));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    return bytes === null || bytes === undefined ? '' : KKUi.bytes(bytes);
   },
 
   render: function(data) {
@@ -81,7 +78,7 @@ window.KKDetail = {
     if (failedFiles.length > 0) {
       const btn = document.createElement('button');
       btn.className = 'btn';
-      btn.textContent = 'Retry failed (' + failedFiles.length + ')';
+      btn.textContent = 'Retry failed ' + failedFiles.length;
       btn.onclick = () => this.bulkAction('retry', failedFiles);
       actionsEl.appendChild(btn);
     }
@@ -91,7 +88,7 @@ window.KKDetail = {
     if (retryable.length > 0) {
       const btn = document.createElement('button');
       btn.className = 'btn';
-      btn.textContent = 'Retry skipped (' + retryable.length + ')';
+      btn.textContent = 'Retry skipped ' + retryable.length;
       btn.title = 'Put the skipped files back in the queue; files that are already AV1 stay skipped';
       btn.onclick = () => this.bulkAction('retry_skipped', retryable);
       actionsEl.appendChild(btn);
@@ -102,7 +99,8 @@ window.KKDetail = {
     if (stagedFiles.length > 0) {
       const btn = document.createElement('button');
       btn.className = 'btn';
-      btn.textContent = 'Confirm all ready (' + stagedFiles.length + ')';
+      btn.classList.add('primary');
+      btn.textContent = 'Confirm all ' + stagedFiles.length;
       btn.onclick = () => this.bulkAction('confirm', stagedFiles);
       actionsEl.appendChild(btn);
     }
@@ -112,20 +110,20 @@ window.KKDetail = {
     if (confirmedFiles.length > 0) {
       const btn = document.createElement('button');
       btn.className = 'btn';
-      btn.textContent = 'Undo all (' + confirmedFiles.length + ')';
+      btn.textContent = 'Undo all ' + confirmedFiles.length;
       btn.onclick = () => this.bulkAction('undo', confirmedFiles);
       actionsEl.appendChild(btn);
 
       const finalizeBtn = document.createElement('button');
       finalizeBtn.className = 'btn';
-      finalizeBtn.textContent = 'Finalize all (' + confirmedFiles.length + ')';
-      finalizeBtn.onclick = () => {
+      finalizeBtn.textContent = 'Finalize all ' + confirmedFiles.length;
+      finalizeBtn.onclick = async () => {
         // Finalize deletes the kept originals, so what comes back is their size (the AV1 copies stay)
         const freed = confirmedFiles.reduce((acc, f) => acc + (f.original_bytes || 0), 0);
         const saved = confirmedFiles.reduce((acc, f) => acc + Math.max(0, (f.original_bytes || 0) - (f.new_bytes || 0)), 0);
-        if (window.confirm('Delete the ' + confirmedFiles.length + ' kept originals? This frees ' + this.formatBytes(freed) +
-            ' on the disk right now; compared with before re-encoding the series uses ' + this.formatBytes(saved) +
-            ' less. This cannot be undone.')) {
+        const n = confirmedFiles.length + (confirmedFiles.length === 1 ? ' original' : ' originals');
+        if (await KKUi.ask('Delete ' + n + '?', 'This frees ' + this.formatBytes(freed) + ' now and cannot be undone. The AV1 copies stay; they take ' +
+            this.formatBytes(saved) + ' less than before.', 'Delete ' + n, true)) {
           this.bulkAction('finalize', confirmedFiles);
         }
       };
@@ -133,7 +131,7 @@ window.KKDetail = {
     }
 
     const bodyEl = document.getElementById('detail-body');
-    bodyEl.innerHTML = '<table><thead><tr><th class="num">File</th><th>Status</th><th>Before</th><th>After</th><th>Saved</th><th>VMAF</th><th>Quality</th><th>Actions</th></tr></thead><tbody></tbody></table>';
+    bodyEl.innerHTML = '<table><thead><tr><th>File</th><th>Status</th><th class="num">Before</th><th class="num">After</th><th class="num">Saved</th><th class="num" title="Quality score against the original, out of 100">VMAF</th><th class="num" title="Encoder quality level, lower is better">Level</th><th></th></tr></thead><tbody></tbody></table>';
     
     const tbody = bodyEl.querySelector('tbody');
     data.files.forEach(file => {
@@ -148,8 +146,9 @@ window.KKDetail = {
       // Status chip
       const statusChip = document.createElement('td');
       const statusLabel = this.getStatusLabel(file.status);
-      statusChip.className = 'st-' + file.status;
-      statusChip.textContent = statusLabel;
+      statusChip.className = 'st';
+      const dot = { pending: 'd-left', running: 'live', predicted: 'd-meas', staged: 'd-wait', confirmed: 'd-wait', encoded: 'd-done', skipped: 'd-skip', failed: 'd-fail' }[file.status];
+      statusChip.append(KKUi.h('span', { class: 'f-word' }, KKUi.h('i', { class: 'dot ' + dot }), statusLabel));
       const why = this.reasonText(file);
       if (why) {
         // visible on phones too (a tooltip is not)
@@ -173,11 +172,13 @@ window.KKDetail = {
 
       // Before
       const tdBefore = document.createElement('td');
+      tdBefore.className = 'num';
       tdBefore.textContent = this.formatBytes(file.original_bytes);
       tr.appendChild(tdBefore);
 
       // After
       const tdAfter = document.createElement('td');
+      tdAfter.className = 'num';
       let afterText = this.formatBytes(file.new_bytes);
       if (file.status === 'predicted') {
         afterText = '~' + afterText;
@@ -187,67 +188,70 @@ window.KKDetail = {
 
       // Saved
       const tdSaved = document.createElement('td');
-      tdSaved.textContent = file.saved_pct != null ? file.saved_pct + '%' : '-';
+      tdSaved.className = 'num';
+      tdSaved.textContent = file.saved_pct != null ? '−' + Math.round(file.saved_pct) + '%' : '–';
       tr.appendChild(tdSaved);
 
       // VMAF
       const tdVmaf = document.createElement('td');
-      tdVmaf.textContent = file.vmaf != null ? Number(file.vmaf).toFixed(1) : '-';
+      tdVmaf.className = 'num';
+      tdVmaf.textContent = file.vmaf != null ? Number(file.vmaf).toFixed(1) : '–';
       tr.appendChild(tdVmaf);
 
       // Quality
       const tdQuality = document.createElement('td');
-      tdQuality.textContent = file.quality || '-';
+      tdQuality.className = 'num';
+      tdQuality.textContent = file.quality || '–';
       tr.appendChild(tdQuality);
 
       // Actions
       const tdActions = document.createElement('td');
       if (file.status === 'staged') {
         const compareBtn = document.createElement('button');
-        compareBtn.className = 'btn btn-small';
+        compareBtn.className = 'btn small';
         compareBtn.textContent = 'Compare';
         compareBtn.onclick = () => window.KKCompare.show(document.getElementById('compare'), file.path);
         tdActions.appendChild(compareBtn);
 
         const confirmBtn = document.createElement('button');
-        confirmBtn.className = 'btn btn-small';
+        confirmBtn.className = 'btn small';
         confirmBtn.textContent = 'Confirm';
         confirmBtn.onclick = (ev) => this.action(file, 'confirm', ev);
         tdActions.appendChild(confirmBtn);
 
         const discardBtn = document.createElement('button');
-        discardBtn.className = 'btn btn-small';
+        discardBtn.className = 'btn small';
         discardBtn.textContent = 'Discard';
         discardBtn.onclick = (ev) => this.action(file, 'discard', ev);
         tdActions.appendChild(discardBtn);
       } else if (file.status === 'confirmed') {
         const compareBtn = document.createElement('button');
-        compareBtn.className = 'btn btn-small';
+        compareBtn.className = 'btn small';
         compareBtn.textContent = 'Compare';
         compareBtn.onclick = () => window.KKCompare.show(document.getElementById('compare'), file.path);
         tdActions.appendChild(compareBtn);
 
         const undoBtn = document.createElement('button');
-        undoBtn.className = 'btn btn-small';
+        undoBtn.className = 'btn small';
         undoBtn.textContent = 'Undo';
         undoBtn.onclick = (ev) => this.action(file, 'undo', ev);
         tdActions.appendChild(undoBtn);
 
         const finalizeBtn = document.createElement('button');
-        finalizeBtn.className = 'btn btn-small';
+        finalizeBtn.className = 'btn small';
         finalizeBtn.textContent = 'Finalize';
-        finalizeBtn.onclick = (ev) => {
+        finalizeBtn.onclick = async (ev) => {
+          const btn = ev.currentTarget;
           const saved = Math.max(0, (file.original_bytes || 0) - (file.new_bytes || 0));
-          if (window.confirm('Delete the original of ' + (file.name || '') + '? This frees ' + this.formatBytes(file.original_bytes) +
-              ' on the disk right now; compared with before re-encoding it uses ' + this.formatBytes(saved) +
-              ' less. This cannot be undone.')) {
-            this.action(file, 'finalize', ev);
+          if (await KKUi.ask('Delete this original?', (file.name || '') + ': frees ' + this.formatBytes(file.original_bytes) +
+              ' now and cannot be undone. The AV1 copy stays; it takes ' + this.formatBytes(saved) + ' less than before.', 'Delete original', true)) {
+            this.action(file, 'finalize', { target: btn });
           }
         };
         tdActions.appendChild(finalizeBtn);
       } else if (file.status === 'failed' || (file.status === 'skipped' && this.canRetrySkip(file))) {
         const retryBtn = document.createElement('button');
-        retryBtn.className = 'btn btn-small';
+        retryBtn.className = 'btn small';
         retryBtn.textContent = 'Retry';
         retryBtn.title = 'Put this file back in the queue';
         retryBtn.onclick = (ev) => this.action(file, 'retry', ev);
@@ -255,7 +259,7 @@ window.KKDetail = {
       } else if (file.status === 'encoded' && file.codec_after) {
         // done: the comparison frames are kept, so the result can still be looked at
         const compareBtn = document.createElement('button');
-        compareBtn.className = 'btn btn-small';
+        compareBtn.className = 'btn small';
         compareBtn.textContent = 'Compare';
         compareBtn.onclick = () => window.KKCompare.show(document.getElementById('compare'), file.path);
         tdActions.appendChild(compareBtn);
@@ -340,7 +344,7 @@ window.KKDetail = {
       
       if (res.status === 409) {
         const data = await res.json().catch(() => ({}));
-        alert(data.error || 'This file is not in the state for that action.');
+        KKUi.toast(data.error || 'This file is not in the state for that action.');
         this.fetchReport();  // the list may have been fixed to match the disk
         if (this.onChange) this.onChange();
         return;
@@ -371,9 +375,9 @@ window.KKDetail = {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || (data.failed && data.failed.length)) {
-        alert((data.failed && data.failed.length ? data.failed.length + ' of ' + files.length + ' files failed: ' + data.failed[0].error : (data.error || 'Failed')));
+        KKUi.toast((data.failed && data.failed.length ? data.failed.length + ' of ' + files.length + ' files failed: ' + data.failed[0].error : (data.error || 'Failed')));
       } else if (data.kept) {
-        alert(data.done + ' put back in the queue; ' + data.kept + ' stay skipped because a setting still leaves them out (codec, resolution or HDR).');
+        KKUi.toast(data.done + ' put back in the queue; ' + data.kept + ' stay skipped because a setting still leaves them out (codec, resolution or HDR).');
       }
     } catch (e) {
       console.error(e);

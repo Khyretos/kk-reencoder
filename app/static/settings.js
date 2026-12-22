@@ -1,5 +1,5 @@
 'use strict';
-// Settings dialog, "Rescan library", per-series "Rescan" and the last-scan line.
+// Settings dialog and the last-scan line.
 // Settings are stored by the service (GET/POST /api/settings) and apply at once.
 (function () {
   const CODECS = [
@@ -102,9 +102,10 @@
     dialog.setAttribute('aria-labelledby', 'settings-title');
     form = el('form', { method: 'dialog' });
     const head = el('div', { className: 'set-head' }, el('div', { className: 'set-titles' },
-      el('h3', { id: 'settings-title', textContent: 'Settings' }),
-      el('p', { className: 'set-note', textContent: 'Saved in the service and used at once; they override the RX_* environment values.' })));
-    const close = el('button', { type: 'button', className: 'btn set-x', textContent: '×' });
+      el('h2', { id: 'settings-title', textContent: 'Settings' }),
+      el('p', { className: 'set-note muted', textContent: 'Used at once. They win over the RX_* environment values.' })));
+    const close = el('button', { type: 'button', className: 'btn icon quiet set-x' });
+    close.append(KKUi.icon('x'));
     close.setAttribute('aria-label', 'Close');
     close.addEventListener('click', () => dialog.close());
     head.append(close);
@@ -120,7 +121,7 @@
         const row = el('div', { className: 'set-row' + (f.type === 'checkbox' ? ' set-check' : '') + (f.type === 'codecs' ? ' set-wide' : '') });
         if (f.type === 'checkbox') row.append(el('div', { className: 'set-line' }, label, input));
         else row.append(label, input);
-        row.append(el('p', { className: 'set-help', textContent: f.help }));
+        row.append(el('p', { className: 'set-help muted', textContent: f.help }));
         fs.append(row);
       });
       body.append(fs);
@@ -130,7 +131,7 @@
     form.append(body);
     errorBox = el('p', { className: 'set-error', hidden: true });
     errorBox.setAttribute('role', 'alert');
-    const save = el('button', { type: 'submit', className: 'btn btn-primary', textContent: 'Save changes' });
+    const save = el('button', { type: 'submit', className: 'btn primary', textContent: 'Save changes' });
     const cancel = el('button', { type: 'button', className: 'btn', textContent: 'Cancel' });
     cancel.addEventListener('click', () => dialog.close());
     form.append(el('div', { className: 'set-actions' }, errorBox, cancel, save));
@@ -212,49 +213,23 @@
     }
   }
 
-  function busy(btn, text) {
-    const old = btn.textContent;
-    btn.textContent = text;
-    btn.disabled = true;
-    setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 3000);
-  }
-
   async function updateLastScan(line) {
     try {
       const s = await api('/api/status');
       const when = s.last_scan ? new Date(s.last_scan).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'not yet';
-      line.textContent = 'Last scan: ' + when + (s.scanning ? ' · scanning…' : '');
+      line.textContent = s.scanning ? 'Scanning…' : 'Last scan: ' + when;
     } catch (e) { /* the main page shows the connection state */ }
   }
 
   function init() {
     buildDialog();
-    const nav = document.querySelector('header.top nav.controls');
-    const gear = el('button', { id: 'open-settings', type: 'button', className: 'btn btn-gear', textContent: 'Settings' });
-    gear.setAttribute('aria-haspopup', 'dialog');
-    gear.addEventListener('click', open);
-    if (nav) nav.append(gear);
-
-    const toolbar = document.querySelector('nav.toolbar');
-    const rescan = el('button', { id: 'rescan-all', type: 'button', className: 'btn', textContent: 'Rescan library' });
-    rescan.addEventListener('click', async () => {
-      busy(rescan, 'Rescanning…');
-      try { await api('/api/scan', {}); } catch (e) { /* shown by the last-scan line */ }
-    });
-    const line = el('span', { id: 'last-scan', className: 'muted' });
-    if (toolbar) toolbar.append(rescan, line);
-    updateLastScan(line);
-    setInterval(() => updateLastScan(line), 10000);
-
-    // per-series Rescan buttons (cards are rebuilt by app.js, so listen on the list)
-    const list = document.getElementById('folders');
-    if (list) list.addEventListener('click', async e => {
-      const btn = e.target.closest('.btn-rescan');
-      if (!btn) return;
-      e.stopPropagation();
-      busy(btn, 'Rescanning…');
-      try { await api('/api/scan', { library: btn.dataset.library, folder: btn.dataset.folder }); } catch (err) { /* ignore */ }
-    }, true);
+    const slot = document.querySelector('.appbar .controls');
+    if (slot) slot.insertBefore(KKUi.h('button', { id: 'open-settings', type: 'button', class: 'btn icon', 'aria-haspopup': 'dialog', 'aria-label': 'Settings', title: 'Settings', onclick: open }, KKUi.icon('gear')), slot.querySelector('[data-kk-picker]'));
+    const line = document.getElementById('last-scan');
+    if (line) {
+      updateLastScan(line);
+      setInterval(() => updateLastScan(line), 10000);
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

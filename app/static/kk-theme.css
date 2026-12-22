@@ -1,0 +1,113 @@
+/* Kreative Kompas themes. Shared by the main site and the tool pages.
+   Load this file and kk-theme.js in <head>. Use the variables, never raw colours.
+   html[data-kk] is one of: light, dark, kompas-light, kompas-dark.
+
+   Rules: text is --ink or --ink-2 only. --mark is for icons and small marks, never for text.
+   On --field use --on-field. On --accent use --on-accent. */
+
+:root,
+:root[data-kk="kompas-dark"] {
+  color-scheme: dark;
+  --bg: #0c0917;
+  --bg-2: #140d22;
+  --surface: #1c1329;
+  --field: #5c398e;
+  --on-field: #ffffff;
+  --field-line: #8562b8;
+  --ink: #ffffff;
+  --ink-2: #d3cae0;
+  --line: #3a2a52;
+  --accent: #f3941f;
+  --on-accent: #160d22;
+  --accent-hover: #ffab45;
+  --mark: #f3941f;
+  --logo-a: #f3941f;
+  --logo-b: #cca9ff;
+  --map: #5c398e;
+  --focus: #cca9ff;
+}
+:root[data-kk="kompas-light"] {
+  color-scheme: light;
+  --bg: #f4eefc;
+  --bg-2: #ffffff;
+  --surface: #ffffff;
+  --field: #5c398e;
+  --on-field: #ffffff;
+  --field-line: #8562b8;
+  --ink: #1c1329;
+  --ink-2: #493c5c;
+  --line: #d6c7ec;
+  --accent: #5c398e;
+  --on-accent: #ffffff;
+  --accent-hover: #492a76;
+  --mark: #f3941f;
+  --logo-a: #f3941f;
+  --logo-b: #5c398e;
+  --map: #b896e6;
+  --focus: #5c398e;
+}
+:root[data-kk="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-2: #f4f4f5;
+  --surface: #ffffff;
+  --field: #1f1f23;
+  --on-field: #ffffff;
+  --field-line: #55555d;
+  --ink: #161618;
+  --ink-2: #4b4b52;
+  --line: #d9d9de;
+  --accent: #161618;
+  --on-accent: #ffffff;
+  --accent-hover: #3a3a40;
+  --mark: #d97a06;
+  --logo-a: #f3941f;
+  --logo-b: #5c398e;
+  --map: #bdbdc6;
+  --focus: #161618;
+}
+:root[data-kk="dark"] {
+  color-scheme: dark;
+  --bg: #111113;
+  --bg-2: #18181b;
+  --surface: #202024;
+  --field: #2a2a2f;
+  --on-field: #ffffff;
+  --field-line: #55555d;
+  --ink: #ffffff;
+  --ink-2: #c8c8ce;
+  --line: #37373d;
+  --accent: #ffffff;
+  --on-accent: #111113;
+  --accent-hover: #d6d6dc;
+  --mark: #f3941f;
+  --logo-a: #f3941f;
+  --logo-b: #cca9ff;
+  --map: #4a4a52;
+  --focus: #ffffff;
+}
+
+/* The picker that kk-theme.js puts in every [data-kk-picker] */
+.kk-pick { position: relative; }
+.kk-pick > button {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 10px; background: none; color: var(--ink); cursor: pointer;
+}
+.kk-pick > button:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.kk-pick > button svg { width: 22px; height: 22px; }
+.kk-menu {
+  position: absolute; inset-block-start: calc(100% + 6px); inset-inline-end: 0; z-index: 50;
+  width: max-content; min-width: 232px; padding: 6px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surface); color: var(--ink); box-shadow: 0 14px 40px rgb(0 0 0 / .28);
+}
+.kk-menu[hidden] { display: none; }
+.kk-menu button {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 10px;
+  border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.kk-menu button:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.kk-menu i { display: flex; flex: none; width: 34px; height: 24px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+.kk-menu i b { flex: 1; }
+.kk-menu [aria-checked="true"]::after {
+  content: ""; width: 6px; height: 11px; margin-inline: auto 5px; border: solid var(--mark); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-2px, -2px);
+}

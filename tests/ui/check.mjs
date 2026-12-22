@@ -32,8 +32,11 @@ if (cards) {
   else if ((await lib.locator('#detail-body tr').count()) < 2) problems.push('error: detail.js: #detail-body has no file rows');
 }
 const ov = await open('/overview');
-for (const id of ['ch-donut', 'ch-history', 'ch-libs', 'ch-top', 'ch-codecs', 'ch-live']) {
+for (const id of ['ch-history', 'ch-libs', 'ch-live']) {
   if ((await ov.locator(`#${id} canvas, #${id} svg`).count()) < 1) problems.push(`error: overview.js: chart #${id} not drawn`);
+}
+for (const id of ['top-list', 'codec-bars', 'hero-stats']) {
+  if ((await ov.locator(`#${id} > *`).count()) < 1) problems.push(`error: overview.js: #${id} is empty`);
 }
 if (!/\d/.test(await ov.locator('#saved-big').textContent())) problems.push('error: overview.js: #saved-big has no number');
 await b.close();

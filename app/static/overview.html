@@ -1,96 +1,75 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta charset="UTF-8">
-    <meta name="color-scheme" content="dark light">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Reencoder overview</title>
+    <link rel="stylesheet" href="/static/kk-theme.css">
+    <link rel="stylesheet" href="/static/kk-ui.css">
     <link rel="stylesheet" href="/static/style.css">
     <link rel="icon" type="image/png" href="/static/favicon-32.png">
+    <script src="/static/kk-theme.js"></script>
 </head>
 <body>
-    <header class="top appbar">
+    <header class="appbar">
         <a class="brand" href="/" aria-label="Reencoder home">
-            <picture>
-                <source media="(prefers-color-scheme: dark)" srcset="/static/logo-on-dark.svg">
-                <img src="/static/logo.svg" alt="">
-            </picture>
+            <img class="on-light" src="/static/logo.svg" alt=""><img class="on-dark" src="/static/logo-on-dark.svg" alt="">
             <span class="name">Reencoder</span>
-            <span class="ver" id="ver"></span>
         </a>
-        <nav class="nav tabs" aria-label="Pages">
-            <a href="/" class="navlink">Library</a>
-            <a href="/overview" class="navlink active" aria-current="page">Overview</a>
+        <nav class="tabs" aria-label="Pages">
+            <a href="/">Library</a>
+            <a href="/overview" aria-current="page">Overview</a>
         </nav>
-        <nav class="controls" aria-label="Encoder controls">
-            <span id="mode" class="badge"></span>
+        <div class="controls" role="group" aria-label="Encoder controls">
             <span id="runstate" class="runstate" role="status" aria-live="polite"><i class="dot"></i><span class="rs-text">Connecting…</span></span>
-            <button id="pause" type="button" class="btn btn-run" aria-pressed="false"><span class="ico" aria-hidden="true"></span><span class="lbl">Pause</span></button>
-        </nav>
+            <button id="pause" type="button" class="btn"><span class="ico" aria-hidden="true"></span><span class="lbl">Pause</span></button>
+            <div data-kk-picker></div>
+        </div>
     </header>
 
     <main class="overview">
-        <section id="hero" class="card">
-            <div class="hero-num" id="saved-big"></div>
-            <p id="saved-sub"></p>
-            <div id="hero-stats">
-                <div class="tile">
-                    <div class="tile-label">Total size</div>
-                    <div class="tile-value"></div>
+        <section id="hero">
+            <div class="hero-head">
+                <div>
+                    <div class="hero-num" id="saved-big"></div>
+                    <p id="saved-sub"></p>
                 </div>
-                <div class="tile">
-                    <div class="tile-label">Saved</div>
-                    <div class="tile-value"></div>
-                </div>
-                <div class="tile">
-                    <div class="tile-label">Projected</div>
-                    <div class="tile-value"></div>
-                </div>
-                <div class="tile">
-                    <div class="tile-label">Efficiency</div>
-                    <div class="tile-value"></div>
+                <div class="seg" id="range" role="group" aria-label="Period">
+                    <button type="button" class="btn" data-days="7" aria-pressed="false">7 days</button>
+                    <button type="button" class="btn" data-days="30" aria-pressed="false">30 days</button>
+                    <button type="button" class="btn" data-days="0" aria-pressed="true">All</button>
                 </div>
             </div>
+            <div id="ch-history"><h2>Saved by every AV1 copy, also the ones waiting for you</h2><div class="chartbox"></div></div>
+            <dl id="hero-stats"></dl>
         </section>
 
         <div class="ov-grid">
-            <section id="ch-donut" class="card">
-                <h2>Where the space went</h2>
-                <div class="chartbox" id="donut-box"></div>
-            </section>
-            <section id="ch-history" class="card">
-                <h2>Space saved over time</h2>
-                <div class="chartbox" id="history-box"></div>
-            </section>
             <section id="ch-libs" class="card">
-                <h2>Per library: before, now, projected</h2>
-                <div class="chartbox" id="libs-box"></div>
+                <h2>Libraries: before, now, when done</h2>
+                <div class="chartbox"></div>
             </section>
             <section id="ch-top" class="card">
-                <h2>Top 10 series by savings</h2>
-                <div class="chartbox" id="top-box"></div>
+                <h2>Biggest savings</h2>
+                <ol id="top-list"></ol>
+                <button type="button" class="btn small quiet" id="top-more" hidden></button>
             </section>
             <section id="ch-codecs" class="card">
-                <h2>Codecs before and after</h2>
-                <div class="chartbox" id="codecs-box"></div>
+                <h2>Codecs by size</h2>
+                <div id="codec-bars"></div>
             </section>
             <section id="ch-live" class="card">
-                <h2>Encoder load (CPU and memory)</h2>
-                <div class="chartbox" id="live-box"></div>
+                <h2>Encoder load</h2>
+                <div class="chartbox"></div>
             </section>
         </div>
-
-        <section id="now" class="card">
-            <h2>Encoding now</h2>
-            <div id="now-list"></div>
-        </section>
     </main>
 
-    <script src="/static/theme.js" defer></script>
+    <script src="/static/ui.js" defer></script>
     <script src="/static/shell.js" defer></script>
     <script src="/static/echarts.min.js" defer></script>
+    <script src="/static/progress.js" defer></script>
     <script src="/static/overview.js" defer></script>
-    <script src="/static/fold.js" defer></script>
     <script src="/static/settings.js" defer></script>
 </body>
 </html>
