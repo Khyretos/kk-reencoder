@@ -11,7 +11,7 @@
 
   function row(it, n) {
     const name = title(it.name);
-    const li = h('li', { class: 'q-row' + (it.running ? ' running' : '') + (flashKey === key(it) ? ' q-flash' : ''), data: { key: key(it), library: it.library, folder: it.name } },
+    const li = h('li', { class: 'q-row kk-row' + (it.running ? ' running' : '') + (flashKey === key(it) ? ' q-flash' : ''), data: { key: key(it), library: it.library, folder: it.name } },
       h('span', { class: 'q-grip', title: 'Drag to reorder', 'aria-hidden': 'true' }, icon('grip')),
       h('span', { class: 'q-num' }, String(n)),
       h('div', { class: 'q-body' }, h('strong', { class: 'q-name', title: name }, name),
@@ -36,7 +36,7 @@
   function taken(items) {
     if (!items.length) return '';
     const d = h('details', { class: 'q-group' }, h('summary', null, 'Taken out', h('span', { class: 'tag' }, String(items.length))),
-      h('ul', { class: 'q-list' }, items.map(it => h('li', { class: 'q-row q-paused', data: { library: it.library, folder: it.name } },
+      h('ul', { class: 'q-list' }, items.map(it => h('li', { class: 'q-row kk-row q-paused', data: { library: it.library, folder: it.name } },
         h('div', { class: 'q-body' }, h('strong', { class: 'q-name' }, title(it.name)), h('small', { class: 'muted' }, `${it.left} files · ${bytes(it.left_bytes)}`)),
         h('button', { type: 'button', class: 'btn small', 'data-do': 'back' }, 'Put back')))));
     d.open = !!expanded.paused;
@@ -90,8 +90,12 @@
       return;
     }
     const out = btn.dataset.do === 'out';
-    await post('/api/folder', Object.assign({ paused: out }, target)).catch(() => {});
-    if (out) KKUi.toast(`${title(target.folder)} is out of the queue.`);
+    try {
+      await post('/api/folder', Object.assign({ paused: out }, target));
+      if (out) KKUi.toast(`${title(target.folder)} is out of the queue.`);
+    } catch (e) {
+      KKUi.toast(`${title(target.folder)} is ${out ? 'still in' : 'not back in'} the queue: ${e.status ? e.message : 'no answer from the server'}.`);
+    }
     load();
     if (window.refreshFolders) window.refreshFolders();
   }

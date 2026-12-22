@@ -17,6 +17,14 @@
   var os = window.matchMedia("(prefers-color-scheme: light)");
   var chosen = "auto";
 
+  // Movement: follows the device ("reduce motion") until the visitor uses the switch in the menu.
+  // ?kkmotion in the address turns it on for one visit. Sets kk-still or kk-move on <html>.
+  var MOVE = "kk-motion", calm = window.matchMedia("(prefers-reduced-motion: reduce)"), move = null;
+  try { move = localStorage.getItem(MOVE); } catch (e) { /* follow the device */ }
+  if (/[?&]kkmotion\b/.test(location.search)) move = "on";
+  var still = move === "on" ? false : move === "off" ? true : calm.matches;
+  root.classList.add(still ? "kk-still" : "kk-move");
+
   function known(t) { return THEMES.some(function (x) { return x[0] === t; }); }
   try {
     var saved = localStorage.getItem(KEY);
@@ -32,7 +40,7 @@
     root.classList.toggle("dark", now.indexOf("dark") >= 0);   // for style sheets that only know light and dark
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = getComputedStyle(root).backgroundColor;
-    document.querySelectorAll(".kk-menu button").forEach(function (b) {
+    document.querySelectorAll(".kk-menu [data-t]").forEach(function (b) {
       b.setAttribute("aria-checked", String(b.dataset.t === chosen));
     });
     window.dispatchEvent(new CustomEvent("kk-theme", { detail: { theme: now, light: now.indexOf("light") >= 0 } }));
@@ -70,6 +78,20 @@
       b.addEventListener("click", function () { set(t[0]); open(false); btn.focus(); });
       menu.appendChild(b);
     });
+    // data-motion="Animations" adds the switch. Only for pages where every movement listens to kk-still.
+    if (host.dataset.motion) {
+      var m = document.createElement("button");
+      m.type = "button";
+      m.className = "kk-motion";
+      m.setAttribute("role", "menuitemcheckbox");
+      m.setAttribute("aria-checked", String(!still));
+      m.append(host.dataset.motion);
+      m.addEventListener("click", function () {
+        try { localStorage.setItem(MOVE, still ? "on" : "off"); } catch (e) { return; }
+        location.reload();
+      });
+      menu.appendChild(m);
+    }
     function open(yes) {
       menu.hidden = !yes;
       btn.setAttribute("aria-expanded", String(yes));
@@ -94,5 +116,5 @@
     document.querySelectorAll("[data-kk-picker]").forEach(build);
     apply();
   });
-  window.kkTheme = { set: set, get: function () { return chosen; }, shown: shown };
+  window.kkTheme = { set: set, get: function () { return chosen; }, shown: shown, still: function () { return still; } };
 })();

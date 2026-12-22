@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.4
+
+- Taking a series out of the queue says so when it did not work, instead of saying it is out.
+- "7 days" and "30 days" on the overview count back from today, not from the last day with an encode.
+
+## 1.1.3
+
+- The designer's full effects are back: series, libraries and figures rise and tilt with light following the mouse, rows light up and slide, buttons and links lift, and a soft light lies behind the page. It drifts only while something is encoding.
+- Something that rises under the mouse no longer jumps when the mouse is on its edge.
+- No lightened purple any more: running work and icons are orange on dark and purple on light.
+- The theme menu has an Animations switch. With less movement, running work still pulses.
+- Wide screens show more.
+
 ## 1.1.2
 
 - The colours are those of the original logo and our designer's files. Buttons are raised, pills and tiles light up under the mouse, the header is glass, and the logo is the original one. Panels and tables stay still, so the running work is what moves.

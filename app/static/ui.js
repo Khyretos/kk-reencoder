@@ -58,6 +58,30 @@ window.KKUi = (function () {
       if (a.effect && a.effect.getTiming().iterations === Infinity) a.startTime = 0;
     });
   }
+  // Puts new HTML in el and only touches what changed: what is under the mouse, open, scrolled or moving stays as it is.
+  // For pages that draw themselves again every second and listen for clicks on el, not on what is in it.
+  const FX = ['--mx', '--my', '--rx', '--ry'];   // set by kk-fx.js
+  function fill(el, html) {
+    const t = document.createElement('template');
+    t.innerHTML = html;
+    same(el, t.content);
+    keepMoving(el);
+  }
+  function same(old, now) {
+    const a = [...old.childNodes], b = [...now.childNodes];
+    b.forEach((n, i) => {
+      const o = a[i];
+      if (!o) { old.append(n); return; }
+      if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) { o.replaceWith(n); return; }
+      if (n.nodeType !== 1) { if (o.data !== n.data) o.data = n.data; return; }
+      const light = o.style && FX.map(k => [k, o.style.getPropertyValue(k)]);
+      [...o.attributes].forEach(x => { if (!n.hasAttribute(x.name) && x.name !== 'open') o.removeAttribute(x.name); });
+      [...n.attributes].forEach(x => { if (o.getAttribute(x.name) !== x.value) o.setAttribute(x.name, x.value); });
+      if (light) light.forEach(([k, v]) => { if (v) o.style.setProperty(k, v); });
+      same(o, n);
+    });
+    a.slice(b.length).forEach(o => o.remove());
+  }
   // The light along the header is on while this page has something running
   function busy(on) { document.documentElement.toggleAttribute('data-busy', !!on); }
 
@@ -100,5 +124,5 @@ window.KKUi = (function () {
     return data;
   }
   const escape = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  return { escape, bytes, pct, h, icon, iconBtn, toast, ask, recall, remember, post, keepMoving, busy };
+  return { escape, bytes, pct, h, icon, iconBtn, toast, ask, recall, remember, post, keepMoving, fill, busy };
 })();

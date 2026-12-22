@@ -37,7 +37,7 @@
   --kk-glass-top:blur(16px) saturate(1.6);
   --kk-top-line:linear-gradient(90deg,transparent,var(--kk-v) 25%,var(--kk-p) 50%,var(--kk-o) 75%,transparent);
 }
-.kk-orange{--accent:var(--accent-2);--on-accent:var(--on-accent-2);--accent-hover:var(--accent-2-hover);--shine:60%}
+.kk-orange{--btn:none;--accent:var(--accent-2);--on-accent:var(--on-accent-2);--accent-hover:var(--accent-2-hover);--shine:60%}
 
 /* ---------- glass header ---------- */
 .top{
@@ -75,7 +75,7 @@ html[data-scrolled] .top{      /* at the very top there is nothing behind it to 
 
 /* ---------- raised buttons ---------- */
 :is(.btn,.kk-btn){
-  position:relative;overflow:hidden;isolation:isolate;
+  position:relative;isolation:isolate;
   box-shadow:var(--kk-btn-shadow);
   transition:translate .32s var(--kk-spring),box-shadow .32s var(--kk-ease),background-color .15s;
 }
@@ -146,6 +146,15 @@ html[data-scrolled] .top{      /* at the very top there is nothing behind it to 
 }
 :is(.card,.kk-card):hover{--ink-2:var(--ink)}   /* second text goes full strength on the lit card */
 :is(.card,.kk-card):hover::after{opacity:1}
+
+/* ---------- a steady hover ----------
+   What rises or tilts moves away from under a mouse on its edge, falls back, and starts again.
+   An invisible rim holds the hover while it is up. So these cannot have overflow:hidden; round
+   the corners of a picture in a card instead. */
+:is(.card,.kk-card):hover::before{content:"";position:absolute;inset:-2px -12px -22px;z-index:-1}
+:is(.btn,.kk-btn):hover::after{content:"";position:absolute;inset:100% 0 auto;height:9px}
+.top nav a{position:relative}
+.top nav a:hover::before{content:"";position:absolute;inset:100% 0 auto;height:5px}
 
 /* ---------- blocks arrive while scrolling ---------- */
 html.kk-fx .kk-rv{opacity:0;translate:0 28px;filter:blur(6px)}

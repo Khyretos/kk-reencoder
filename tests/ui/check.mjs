@@ -15,6 +15,14 @@ async function open(path) {
   return p;
 }
 const lib = await open('/');
+// Taking a series out of the queue only says so when the server did it
+if (await lib.locator('#queue [data-do="out"]').count()) {
+  await lib.evaluate(() => { const real = window.fetch; window.fetch = (u, o) => (String(u).endsWith('/api/folder') ? Promise.resolve(new Response('{"error":"database is locked"}', { status: 500 })) : real(u, o)); window.__real = real; });
+  await lib.locator('#queue [data-do="out"]').first().click();
+  await lib.waitForTimeout(400);
+  const said = await lib.evaluate(() => { window.fetch = window.__real; return document.body.innerText; });
+  if (/is out of the queue/.test(said) || !/still in the queue: database is locked/.test(said)) problems.push('error: queue.js: a removal that failed is not reported');
+}
 const tileValues = await lib.locator('#tiles .tile-value').allTextContents();
 if (tileValues.length !== 4 || tileValues.some(t => !/\d/.test(t))) problems.push(`error: app.js: tiles not filled (${JSON.stringify(tileValues)})`);
 const cards = await lib.locator('#folders .folder').count();

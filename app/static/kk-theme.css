@@ -10,11 +10,13 @@
 
    --ink, --ink-2   text, and nothing else is text
    --mark           icons and small marks          --live  bars and lights that show a running thing
-   --accent         main buttons (text: --on-accent)
+   --accent, --btn  main buttons (text: --on-accent)
+   --name           a word in a heading, in the designer's gradient; none in the standard themes
    --accent-2       buttons on a purple band (text: --on-accent-2)
    --pick           the chosen row or tab (text: --ink)
    --field          a filled band (text: --on-field)
-   --glow           the designer's soft light behind the top of a page */
+   --glow           the designer's soft light behind the top of a page
+   --glow-2         the wider light under it, in the two Kompas themes */
 
 :root {
   --kk-purple: #5c398e;
@@ -31,7 +33,7 @@
   background-color: var(--bg);
 }
 
-/* Dark: what Kompas dark and Dark share. Orange fills with near-black text. */
+/* Dark: what Kompas dark and Dark share. Purple fills with white text, orange marks. */
 :root,
 :root[data-kk$="dark"] {
   color-scheme: dark;
@@ -40,14 +42,14 @@
   --surface: var(--kk-night-3);
   --ink: var(--kk-white);
   --ink-2: color-mix(in srgb, var(--kk-white) 80%, var(--bg));
-  --line: color-mix(in srgb, var(--kk-purple) 70%, color-mix(in srgb, var(--kk-white) 34%, transparent));
+  --line: color-mix(in srgb, var(--kk-purple) 80%, transparent);
   --field: var(--kk-purple);
   --on-field: var(--kk-white);
-  --field-line: color-mix(in srgb, var(--kk-purple) 72%, var(--kk-white));
-  --accent: var(--kk-orange);
-  --on-accent: var(--kk-black);
-  --accent-hover: color-mix(in srgb, var(--kk-orange) 86%, var(--kk-white));
-  --shine: 60%;
+  --field-line: color-mix(in srgb, var(--kk-white) 42%, transparent);
+  --accent: var(--kk-purple);
+  --on-accent: var(--kk-white);
+  --accent-hover: color-mix(in srgb, var(--kk-purple) 88%, var(--kk-v));
+  --shine: 24%;
   --mark: var(--kk-orange);
   --live: var(--kk-orange);
   --pick: color-mix(in srgb, var(--kk-orange) 18%, transparent);
@@ -69,36 +71,70 @@
   --surface: var(--kk-white);
   --ink: var(--kk-black);
   --ink-2: color-mix(in srgb, var(--kk-black) 76%, var(--kk-white));
-  --line: color-mix(in srgb, var(--kk-purple) 30%, transparent);
+  --line: color-mix(in srgb, var(--kk-black) 18%, transparent);
   --field: var(--kk-purple);
   --on-field: var(--kk-white);
-  --field-line: color-mix(in srgb, var(--kk-purple) 72%, var(--kk-white));
+  --field-line: var(--kk-purple);
   --accent: var(--kk-purple);
   --on-accent: var(--kk-white);
   --accent-hover: color-mix(in srgb, var(--kk-purple) 88%, var(--kk-black));
-  --shine: 8%;
+  --shine: 24%;
   --mark: var(--kk-purple);
   --live: var(--kk-purple);
-  --pick: color-mix(in srgb, var(--kk-purple) 13%, transparent);
+  --pick: color-mix(in srgb, var(--kk-orange) 24%, transparent);
   --map: color-mix(in srgb, var(--kk-purple) 50%, var(--kk-white));
   --focus: var(--kk-purple);
 }
 :root[data-kk="light"] {
+  --field-line: color-mix(in srgb, var(--kk-black) 55%, transparent);
   --bg: var(--kk-white);
   --bg-2: color-mix(in srgb, var(--kk-black) 4%, var(--kk-white));
-  --line: color-mix(in srgb, var(--kk-black) 20%, transparent);
 }
 
+/* The light keeps the size it has in a 1440 px window, so on a wider screen it stays
+   behind the content instead of drifting to the side. */
 :root {
   --accent-2: var(--kk-orange);
   --on-accent-2: var(--kk-black);
   --accent-2-hover: color-mix(in srgb, var(--kk-orange) 86%, var(--kk-white));
-  --btn: linear-gradient(var(--accent), var(--accent));   /* older pages use this as a background */
+  --btn: none;
+  --name: none;
   --glow:
     radial-gradient(38% 46% at 74% 48%, color-mix(in srgb, var(--kk-v) 34%, transparent), transparent 70%),
     radial-gradient(26% 34% at 60% 86%, color-mix(in srgb, var(--kk-o) 20%, transparent), transparent 70%),
     radial-gradient(30% 40% at 10% 8%, color-mix(in srgb, var(--kk-p) 14%, transparent), transparent 70%);
+  --glow-2: none;
 }
+@media (min-width: 1440px) {
+  :root {
+    --glow:
+      radial-gradient(656px 46% at calc(50% + 415px) 48%, color-mix(in srgb, var(--kk-v) 34%, transparent), transparent 70%),
+      radial-gradient(449px 34% at calc(50% + 173px) 86%, color-mix(in srgb, var(--kk-o) 20%, transparent), transparent 70%),
+      radial-gradient(518px 40% at calc(50% - 691px) 8%, color-mix(in srgb, var(--kk-p) 14%, transparent), transparent 70%);
+  }
+}
+:root[data-kk^="kompas"] {
+  --btn: linear-gradient(90deg, var(--kk-purple), color-mix(in srgb, var(--kk-purple) 70%, var(--kk-v)));
+  --name: linear-gradient(90deg, var(--kk-v), var(--kk-p), var(--kk-o));
+  --glow-2:
+    radial-gradient(48rem 34rem at calc(50% + min(38%, 547px)) -8%, color-mix(in srgb, var(--kk-v) 30%, transparent), transparent 70%),
+    radial-gradient(40rem 30rem at calc(50% - min(56%, 806px)) 104%, color-mix(in srgb, var(--kk-p) 22%, transparent), transparent 70%),
+    radial-gradient(26rem 20rem at 52% 58%, color-mix(in srgb, var(--kk-o) 9%, transparent), transparent 70%);
+}
+:root[data-kk="kompas-light"] {
+  --name: linear-gradient(90deg, var(--kk-purple), color-mix(in srgb, var(--kk-purple) 55%, var(--kk-v)));
+  --glow-2:
+    radial-gradient(48rem 34rem at calc(50% + min(38%, 547px)) -8%, color-mix(in srgb, var(--kk-v) 20%, transparent), transparent 70%),
+    radial-gradient(40rem 30rem at calc(50% - min(56%, 806px)) 104%, color-mix(in srgb, var(--kk-p) 16%, transparent), transparent 70%),
+    radial-gradient(26rem 20rem at 52% 58%, color-mix(in srgb, var(--kk-o) 9%, transparent), transparent 70%);
+}
+
+/* The movement switch, last in the picker */
+.kk-menu .kk-motion { margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 9px 9px; }
+
+/* A word in a large heading, in the designer's gradient */
+:root[data-kk^="kompas"] .kk-name { background: var(--name); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (forced-colors: active) { :root[data-kk] .kk-name { background: none; color: CanvasText; } }
 
 /* The picker that kk-theme.js puts in every [data-kk-picker] */
 .kk-pick { position: relative; }
