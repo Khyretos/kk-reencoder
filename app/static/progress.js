@@ -43,7 +43,7 @@
   }
 
   function lib(l, on, pick) {
-    return h('button', { type: 'button', class: 'lp-row' + (l.library ? '' : ' lp-total'), 'aria-pressed': String(on), onclick: () => pick(l.library) },
+    return h('button', { type: 'button', class: 'lp-row kk-tile' + (l.library ? '' : ' lp-total'), 'aria-pressed': String(on), onclick: () => pick(l.library) },
       h('span', { class: 'lp-head' }, h('strong', null, l.label || l.library), h('b', { class: 'lp-pct' }, pct(l.reencoded, l.files))),
       segbar(l),
       h('span', { class: 'lp-foot' }, `${n(l.folders)} ${l.folders === 1 ? 'title' : 'titles'} · ${bytes(l.original_bytes)}`,
