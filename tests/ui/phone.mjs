@@ -17,7 +17,7 @@ for (let i = 0; i < 8; i++) {
   try { await pick.scrollIntoViewIfNeeded({ timeout: 3000 }); await pick.tap({ timeout: 3000 }); } catch (e) { out.push('tap ' + i + ' failed: ' + e.message.split('\n')[0]); } await p.waitForTimeout(1200 + i * 700);
   n++; if (await p.locator('#folders .folder input.pick').nth(i).isChecked()) ok++;
 }
-out.push(`taps that stayed checked: ${ok}/${n}; button: ${await p.locator('#encode-selected').textContent()}`);
+out.push(`taps that stayed checked: ${ok}/${n}`);
 const gridMs = await p.evaluate(() => new Promise(r => { const t = performance.now(); document.getElementById('view-grid').click(); requestAnimationFrame(() => r(performance.now() - t)); }));
 out.push('switch to grid took ' + Math.round(gridMs) + ' ms; folders class: ' + await p.locator('#folders').getAttribute('class'));
 const longTasks = await p.evaluate(() => new Promise(r => { let worst = 0; const t = performance.now(); const tick = () => { const n = performance.now(); worst = Math.max(worst, n - last); last = n; if (n - t < 12000) setTimeout(tick, 16); else r(Math.round(worst)); }; let last = performance.now(); tick(); }));

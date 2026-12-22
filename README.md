@@ -14,12 +14,12 @@ Main repository: [git.kreative-kompas.com/khyretos/kk-reencoder](https://git.kre
 |---|---|
 | ![Library](docs/screenshots/01-library.png) | ![Series](docs/screenshots/02-series.png) |
 | Library: totals, progress per library and what is encoding now | Every series with its status, saving and what is left |
-| ![Compare](docs/screenshots/03-compare.png) | ![Overview](docs/screenshots/04-overview.png) |
-| Compare original and AV1 frames: divider, zoom, hold to flip | Overview: where the space went, savings over time, encoder load |
+| ![A series](docs/screenshots/03-window.png) | ![Overview](docs/screenshots/04-overview.png) |
+| One series: every file with its size, saving and quality | Overview: where the space went, savings over time, encoder load |
 | <img src="docs/screenshots/05-light.png" alt="Light theme" width="45%"> | <img src="docs/screenshots/06-phone.png" alt="On a phone" width="45%"> |
-| Light theme (also Grey and Dark) | On a phone |
+| Light theme | On a phone |
 
-The library, overview, light and phone screenshots show demo data; series and compare come from a real library. `docs/screenshots/shoot.mjs` takes them again from a running instance.
+They show made-up data (`tests/ui/demo.py`). `docs/screenshots/shoot.mjs` takes them again from a running instance.
 
 ## Features
 
@@ -31,7 +31,7 @@ The library, overview, light and phone screenshots show demo data; series and co
 - **Retry anything:** failed and skipped files go back to the front of the queue, one by one, per series or in bulk. Files that are already AV1, or that a setting still leaves out, say so instead.
 - **Pause that really pauses:** running encodes are frozen where they are and carry on after Resume; the button, the status and a banner turn amber while paused.
 - **Settings on the page:** mode, encoder, encodes at once, quality target, size limit, samples, codecs, largest resolution, HDR, GPU decode, GPU quality scoring, staging space and rescan interval. They apply at once and survive restarts.
-- **Themes:** System, Dark, Light (Kreative Kompas) and Grey (plain neutral), per browser. Works on phones.
+- **Themes:** Light, Dark, Kompas light, Kompas dark, or follow the device, per browser. Works on phones.
 - **Reports:** `encoding_report.json` per series, savings over time, live CPU and memory per job.
 
 ## Quick start
@@ -139,8 +139,8 @@ Most settings are on the Settings screen; what you save there is stored in the d
 
 The page is plain HTML, CSS and JavaScript in `app/static/`, with no build step: edit and reload (rebuild the image to ship it).
 
-- **Colours:** every colour is a CSS variable at the top of `style.css` (`--kk-*` brand colours, `--rx-*` surfaces and states). The Grey theme at the end of the file shows how to make your own palette: copy its `html[data-theme="grey"]` block, change the values, and add the name to `THEMES` in `theme.js`.
-- **Layout:** `index.html` (library page) and `overview.html` hold the panels; every panel with a heading folds by itself (`fold.js`).
+- **Colours:** every colour is a CSS variable in `kk-theme.css` (backgrounds, text, buttons) or `kk-ui.css` (states). For your own palette, copy a `:root[data-kk="..."]` block in `kk-theme.css`, change the values, and add the name to `THEMES` in `kk-theme.js`.
+- **Layout:** `index.html` (library page) and `overview.html` hold the panels; `style.css` is their layout. `kk-ui.css` and `ui.js` have the buttons, cards, chips and dialogs, shared with the CI page.
 - **Pieces:** `shell.js` (header, run state, Pause/Resume), `progress.js` (progress per library), `app.js` (tiles, series list, bulk bar), `detail.js` (series window), `queue.js`, `settings.js`, `overview.js` (charts, Apache ECharts).
 - **API:** everything the page shows comes from JSON endpoints in `app/server.py` (`/api/status`, `/api/libraries`, `/api/folders`, `/api/queue`, `/api/settings`, `/api/bulk`, ...), so you can script it too.
 

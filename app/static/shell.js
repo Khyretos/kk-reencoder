@@ -1,10 +1,10 @@
 'use strict';
 // The header every page shares: run state (Encoding / Paused / Idle / Offline), the Pause / Resume button,
-// the mode badge and the version. app.js hands it each /api/status it polls (KKShell.apply); a page without
-// app.js (the overview) polls on its own. While paused: the button turns into an amber Resume, the state dot
-// turns amber, a banner says what pausing did, and the page gets body.is-paused for the rest of the styling.
+// and the mode. app.js hands it each /api/status it polls (KKShell.apply); a page without app.js (the overview)
+// polls on its own. While paused: the button turns into a filled Resume, a banner says what pausing did, and the
+// page gets body.is-paused for the rest of the styling.
 (function () {
-  const MODES = { report: 'Report only', stage: 'Automatic', manual: 'Manual: ticked series' };
+  const MODES = { report: 'Report only', stage: 'Automatic', manual: 'Manual' };
   let last = null;
   let lastApply = 0;
   let busy = false;
@@ -33,7 +33,7 @@
     text.append(strong, small);
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'btn pb-resume';
+    btn.className = 'btn primary pb-resume';
     btn.textContent = 'Resume';
     btn.addEventListener('click', () => toggle(false));
     b.append(icon, text, btn);
@@ -45,6 +45,7 @@
     const rs = $('runstate');
     if (!rs) return;
     rs.className = 'runstate ' + cls;
+    rs.querySelector('.dot').className = 'dot' + (cls === 'running' ? ' live' : '');
     rs.querySelector('.rs-text').textContent = text;
     rs.title = title || '';
   }
@@ -62,9 +63,8 @@
     document.title = (paused ? '⏸ Paused · ' : '') + baseTitle;
     if (btn) {
       btn.disabled = false;
-      btn.classList.toggle('is-paused', paused);
-      btn.setAttribute('aria-pressed', String(paused));
-      btn.querySelector('.lbl').textContent = paused ? 'Resume' : 'Pause';
+      btn.classList.toggle('primary', paused);
+            btn.querySelector('.lbl').textContent = paused ? 'Resume' : 'Pause';
       btn.title = paused ? 'Resume encoding: frozen jobs carry on where they were' : 'Pause all encoding and quality checks';
     }
     if (paused) setRun('paused', jobs ? `Paused · ${jobs} frozen` : 'Paused', 'Nothing runs until you press Resume');
@@ -72,13 +72,8 @@
     else if (s.scanning) setRun('running', 'Scanning', 'Looking for new or changed files');
     else setRun('idle', 'Idle', 'Nothing to do right now');
 
-    const mode = $('mode');
-    if (mode) {
-      mode.textContent = MODES[s.mode] || s.mode || '';
-      mode.dataset.mode = s.mode || '';
-    }
-    const ver = $('ver');
-    if (ver && s.version) ver.textContent = 'v' + s.version;
+    const rs = $('runstate');
+    if (rs && MODES[s.mode]) rs.title += ` · ${MODES[s.mode]} mode`;
 
     const b = banner();
     if (b) {

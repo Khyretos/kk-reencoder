@@ -28,7 +28,7 @@ window.KKCompare = {
     const bar = document.createElement('div');
     bar.className = 'cmp-bar';
     const close = document.createElement('button');
-    close.className = 'btn cmp-close';
+    close.className = 'btn small cmp-close';
     close.textContent = 'Close comparison';
     close.addEventListener('click', () => { el.hidden = true; el.textContent = ''; });
 
@@ -113,7 +113,7 @@ window.KKCompare = {
     tools.className = 'cmp-tools';
     const zoomBtns = [1, 2, 4].map(z => {
       const b = document.createElement('button');
-      b.className = 'btn';
+      b.className = 'btn small';
       b.textContent = z + '×';
       b.setAttribute('aria-pressed', String(z === 1));
       b.addEventListener('click', () => {
@@ -124,10 +124,10 @@ window.KKCompare = {
       return b;
     });
     const flipA = document.createElement('button');
-    flipA.className = 'btn';
+    flipA.className = 'btn small';
     flipA.textContent = 'Show original';
     const flipB = document.createElement('button');
-    flipB.className = 'btn';
+    flipB.className = 'btn small';
     flipB.textContent = 'Show re-encode';
     // hold to compare: press shows one version, letting go goes back to the divider
     [[flipA, 'a'], [flipB, 'b']].forEach(([btn, which]) => {
@@ -138,7 +138,7 @@ window.KKCompare = {
     });
     const hint = document.createElement('span');
     hint.className = 'cmp-hint';
-    hint.textContent = 'Drag on the picture to move the divider. Zoom in, then hold "Show original" / "Show re-encode" to flip.';
+    hint.textContent = 'Drag the divider. Hold a button to see one version.';
     tools.append(...zoomBtns, flipA, flipB);
 
     // frame picker

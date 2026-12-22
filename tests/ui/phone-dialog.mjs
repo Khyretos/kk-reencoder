@@ -1,4 +1,4 @@
-// Phone regression (2026-10-19): open a series window, close it with x, Escape and a tap on the backdrop,
+// Phone regression (2026-10-19): open a series window, close it with x and Escape (on a phone it fills the screen),
 // reopen it, and after each close Grid/List and the pick toggles must still respond (they did not: the
 // page stayed inert behind an invisible modal). Prints "pageerror" or "tap failed" lines on a problem.
 import { chromium } from 'playwright';
@@ -20,13 +20,11 @@ async function tryTaps(label) {
 }
 await tryTaps('fresh');
 // open a series, open compare, close with the x
-await p.locator('#folders .folder').first().tap({ position: { x: 30, y: 150 } }); await p.waitForTimeout(1500); await state('dialog opened');
+await p.locator('#folders .folder').first().tap({ position: { x: 10, y: 10 } }); await p.waitForTimeout(1500); await state('dialog opened');
 const cmp = p.getByRole('button', { name: 'Compare' }).first(); if (await cmp.count()) { await cmp.tap(); await p.waitForTimeout(1500); }
 await p.tap('#detail-close'); await p.waitForTimeout(800); await tryTaps('after close x');
-await p.locator('#folders .folder').first().tap({ position: { x: 30, y: 150 } }); await p.waitForTimeout(1200); await state('reopened'); await p.tap('#detail-close'); await p.waitForTimeout(500); await tryTaps('after second close');
-// open again and use the phone back gesture (Escape) and a tap outside
-await p.locator('#folders .folder').first().tap({ position: { x: 30, y: 150 } }); await p.waitForTimeout(1500);
+await p.locator('#folders .folder').first().tap({ position: { x: 10, y: 10 } }); await p.waitForTimeout(1200); await state('reopened'); await p.tap('#detail-close'); await p.waitForTimeout(500); await tryTaps('after second close');
+// open again and use the phone back gesture (Escape)
+await p.locator('#folders .folder').first().tap({ position: { x: 10, y: 10 } }); await p.waitForTimeout(1500);
 await p.keyboard.press('Escape'); await p.waitForTimeout(500); await tryTaps('after escape');
-await p.locator('#folders .folder').first().tap({ position: { x: 30, y: 150 } }); await p.waitForTimeout(1500);
-await p.touchscreen.tap(5, 5); await p.waitForTimeout(500); await tryTaps('after tap outside');
 console.log(out.join('\n')); await b.close();

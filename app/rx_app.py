@@ -200,7 +200,7 @@ class App:
                 return f
         raise KeyError(f"{library}/{folder}")
 
-    def queue(self, limit: int = 200) -> Dict[str, Any]:
+    def queue(self) -> Dict[str, Any]:
         """The series in the order the worker takes them (only those with files left), plus paused ones."""
         folders = rx_db.folders(self.conn)
         order = rx_model.order_folders(folders)
@@ -218,7 +218,7 @@ class App:
                     "running": (f["library"], f["name"]) in running}
 
         paused = [item(f) for f in folders if f.get("paused") and (f.get("pending") or 0) > 0]
-        return {"items": [item(f) for f in order[:limit]], "total": len(order), "paused": paused}
+        return {"items": [item(f) for f in order], "total": len(order), "paused": paused}
 
     def reorder(self, items: List[Dict[str, Any]]) -> Dict[str, Any]:
         """Put these series first, in this order (highest priority first); others keep their place after them."""
@@ -458,5 +458,5 @@ class App:
         for r in self.conn.execute(q):
             total += r["saved"] or 0
             history.append({"date": r["day"], "files": r["n"], "saved_bytes": total})
-        return {"totals": self.totals(), "libraries": self.libraries(), "top": top[:10],
+        return {"totals": self.totals(), "libraries": self.libraries(), "top": top,
                 "codecs": {"before": before, "after": after}, "history": history}
