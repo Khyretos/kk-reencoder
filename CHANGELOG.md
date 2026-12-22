@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- The colours are those of the original logo and our designer's files. Buttons are raised, pills and tiles light up under the mouse, the header is glass, and the logo is the original one. Panels and tables stay still, so the running work is what moves.
+
 ## 1.1.1
 
 - Every colour comes from the company palette again; the header is violet in the Kompas themes.

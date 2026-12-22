@@ -14,8 +14,16 @@
 
     // chart colours come from the theme (kk-theme.css, kk-tool.css), read again when it changes
     function palette() {
+        // the chart library only reads plain colours, and some of ours are mixes: draw one pixel and read it back
         const st = getComputedStyle(document.documentElement);
-        const v = name => st.getPropertyValue(name).trim();
+        const dot = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+        const v = name => {
+            dot.clearRect(0, 0, 1, 1);
+            dot.fillStyle = st.getPropertyValue(name).trim();
+            dot.fillRect(0, 0, 1, 1);
+            const [r, g, b, a] = dot.getImageData(0, 0, 1, 1).data;
+            return `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`;
+        };
         return { ink: v('--ink'), muted: v('--ink-2'), grid: v('--line'), surface: v('--surface'), done: v('--s-done'), wait: v('--s-wait'),
                  meas: v('--s-meas'), skip: v('--s-skip'), left: v('--s-left'), accent: v('--accent'), line2: v('--line-2') };
     }

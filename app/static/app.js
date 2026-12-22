@@ -198,7 +198,7 @@
     els.filter.replaceChildren(...FILTERS.map(([key, label, dot, test]) => {
       const n = pool.filter(test).length;
       if (!n && key !== state.filter && key !== 'all') return '';
-      return h('button', { type: 'button', class: 'chip', data: { key }, 'aria-pressed': String(key === state.filter), onclick: () => setFilter(key === state.filter ? 'all' : key) },
+      return h('button', { type: 'button', class: 'chip kk-pill', data: { key }, 'aria-pressed': String(key === state.filter), onclick: () => setFilter(key === state.filter ? 'all' : key) },
         dot && h('i', { class: `dot ${dot === 'live' ? (n && !state.paused ? 'live kk-pulse' : 'live') : 'd-' + dot}` }), label, h('b', null, num(n)));
     }));
     if (had) { const b = els.filter.querySelector(`[data-key="${had}"]`); if (b) b.focus(); }
@@ -274,7 +274,7 @@
       renderBulk();
     });
     const measureOnly = state.mode === 'manual' && !f.encode;
-    const el = h('div', { class: 'folder' + (pick.checked ? ' picked' : ''), data: { key } },
+    const el = h('div', { class: 'folder kk-row' + (pick.checked ? ' picked' : ''), data: { key } },
       pick,
       h('div', { class: 'f-name' },
         h('button', { type: 'button', class: 'folder-name', title: `${f.library}/${f.name}` }, titleOf(f)),
@@ -354,7 +354,7 @@
       renderFolders();
     });
     els.bulkbar.append(all, h('span', { class: 'bulk-scope' }), h('div', { class: 'bulk-btns' },
-      BULK.map(([action]) => h('button', { type: 'button', class: `btn small bulk-${action}`, onclick: e => runBulk(action, e.currentTarget) }))));
+      BULK.map(([action]) => h('button', { type: 'button', class: `btn small bulk-${action}${action === 'confirm' || action === 'encode' ? ' primary' : ''}`, onclick: e => runBulk(action, e.currentTarget) }))));
   }
   function renderBulk() {
     const t = targets();

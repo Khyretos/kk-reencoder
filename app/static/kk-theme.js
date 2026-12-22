@@ -7,11 +7,11 @@
   "use strict";
   var KEY = "kk-theme";
   var THEMES = [
-    ["auto", "Follow my device", "#f4eefc", "#0c0917"],
-    ["kompas-light", "Kompas light", "#f4eefc", "#f3941f"],
-    ["kompas-dark", "Kompas dark", "#0c0917", "#bf4eff"],
+    ["auto", "Follow my device", "#5c398e", "#f3941f"],
+    ["kompas-light", "Kompas light", "#f2eff6", "#5c398e"],
+    ["kompas-dark", "Kompas dark", "#0c0917", "#f3941f"],
     ["light", "Light", "#ffffff", "#5c398e"],
-    ["dark", "Dark", "#000000", "#5c398e"]
+    ["dark", "Dark", "#1d1d1b", "#f3941f"]
   ];
   var root = document.documentElement;
   var os = window.matchMedia("(prefers-color-scheme: light)");
@@ -31,7 +31,7 @@
     root.dataset.kk = now;
     root.classList.toggle("dark", now.indexOf("dark") >= 0);   // for style sheets that only know light and dark
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = getComputedStyle(root).getPropertyValue("--bg").trim();
+    if (meta) meta.content = getComputedStyle(root).backgroundColor;
     document.querySelectorAll(".kk-menu button").forEach(function (b) {
       b.setAttribute("aria-checked", String(b.dataset.t === chosen));
     });

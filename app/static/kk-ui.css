@@ -1,5 +1,5 @@
 /* Kreative Kompas tool pages: the shared parts (type, app bar, buttons, chips, dialogs).
-   Load order: kk-theme.css, kk-tool.css, this file, the page's own stylesheet. Page stylesheets use only variables, never a
+   Load order: kk-theme.css, kk-fx.css, kk-tool.css, this file, the page's own stylesheet. Page stylesheets use only variables, never a
    colour of their own, so a new theme is one more block in kk-theme.css and one in kk-tool.css.
    Rule: text is --ink or --ink-2 on every surface. Colour sits in dots, bars, borders and filled buttons. */
 
@@ -28,10 +28,8 @@ main { max-width: var(--wrap); margin: 0 auto; padding: 20px var(--gut) 64px; }
 .appbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px 20px; min-height: 60px;
   padding: 8px max(var(--gut), calc((100% - var(--wrap)) / 2 + var(--gut))); background: var(--surface); border-bottom: 1px solid var(--line); }
 .appbar .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
-.appbar .brand svg, .appbar .brand img { width: 30px; height: 30px; display: block; }
-.appbar .brand img.on-dark { display: none; }
-[data-kk$="dark"] .appbar .brand img.on-dark { display: block; }
-[data-kk$="dark"] .appbar .brand img.on-light { display: none; }
+/* the original mark has a wide edge inside the file, so it is drawn larger to be 30px high */
+.appbar .brand img { display: block; width: 46px; height: 46px; margin: -6px -10px -10px; }
 .appbar .tabs { display: flex; align-self: stretch; margin-block: -8px; }
 .appbar .tabs a { display: flex; align-items: center; padding: 0 14px; color: var(--ink-2); text-decoration: none; font-weight: 550; border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
 .appbar .tabs a:hover { color: var(--ink); }
@@ -41,11 +39,11 @@ main { max-width: var(--wrap); margin: 0 auto; padding: 20px var(--gut) 64px; }
 /* --- Buttons, fields ---------------------------------------------------------------------------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 13px; border-radius: var(--r-s);
   border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 550; cursor: pointer;
-  white-space: nowrap; text-decoration: none; transition: background .12s, border-color .12s; }
+  white-space: nowrap; text-decoration: none; }
 .btn:hover:not(:disabled) { background: var(--hover); border-color: var(--ink-2); }
 .btn:disabled { opacity: .45; cursor: default; }
 .btn[aria-pressed="true"] { background: var(--pick); border-color: var(--mark); color: var(--ink); }
-.btn.primary { background: var(--btn) var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 650; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 650; }
 .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
 .btn.danger { border-color: var(--s-fail); }
 .btn.quiet { border-color: transparent; background: transparent; }
@@ -59,8 +57,8 @@ input, select, textarea { font: inherit; color: var(--ink); }
 input::placeholder { color: var(--ink-2); opacity: 1; }
 input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 input.switch { appearance: none; -webkit-appearance: none; flex: none; width: 38px; height: 22px; border-radius: 11px; background: var(--s-skip); position: relative; transition: background .15s; }
-input.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
-input.switch:checked { background: var(--btn) var(--accent); }
+input.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--kk-white); transition: transform .15s; }
+input.switch:checked { background: var(--accent); }
 input.switch:checked::after { transform: translateX(16px); }
 .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-s); overflow: hidden; background: var(--surface); }
 .seg .btn { border: 0; border-radius: 0; }
@@ -86,7 +84,7 @@ input.switch:checked::after { transform: translateX(16px); }
 
 /* --- Dialogs, toast ------------------------------------------------------------------------------ */
 dialog { color: var(--ink); background: var(--surface); border: 1px solid var(--line-2); border-radius: 16px; box-shadow: var(--shadow); padding: 0; }
-dialog::backdrop { background: rgb(8 6 14 / .6); }
+dialog::backdrop { background: color-mix(in srgb, var(--kk-night) 66%, transparent); }
 dialog.ask { width: min(440px, calc(100% - 32px)); padding: 22px; }
 dialog.ask h2 { font-size: 18px; margin-bottom: 8px; }
 dialog.ask p { color: var(--ink-2); }
