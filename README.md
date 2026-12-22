@@ -139,7 +139,7 @@ Most settings are on the Settings screen; what you save there is stored in the d
 
 The page is plain HTML, CSS and JavaScript in `app/static/`, with no build step: edit and reload (rebuild the image to ship it).
 
-- **Colours:** every colour is a CSS variable in `kk-theme.css` (backgrounds, text, buttons) or `kk-ui.css` (states). For your own palette, copy a `:root[data-kk="..."]` block in `kk-theme.css`, change the values, and add the name to `THEMES` in `kk-theme.js`.
+- **Colours:** every colour is a CSS variable in `kk-theme.css` (backgrounds, text, buttons) or `kk-tool.css` (states, selected items, header). For your own palette, copy a `:root[data-kk="..."]` block in `kk-theme.css`, change the values, and add the name to `THEMES` in `kk-theme.js`.
 - **Layout:** `index.html` (library page) and `overview.html` hold the panels; `style.css` is their layout. `kk-ui.css` and `ui.js` have the buttons, cards, chips and dialogs, shared with the CI page.
 - **Pieces:** `shell.js` (header, run state, Pause/Resume), `progress.js` (progress per library), `app.js` (tiles, series list, bulk bar), `detail.js` (series window), `queue.js`, `settings.js`, `overview.js` (charts, Apache ECharts).
 - **API:** everything the page shows comes from JSON endpoints in `app/server.py` (`/api/status`, `/api/libraries`, `/api/folders`, `/api/queue`, `/api/settings`, `/api/bulk`, ...), so you can script it too.

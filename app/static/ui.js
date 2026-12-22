@@ -50,6 +50,17 @@ window.KKUi = (function () {
     return h('button', Object.assign({ type: 'button', class: 'btn icon small quiet', 'aria-label': label, title: label, onclick }, extra), icon(name));
   }
 
+  // A page that redraws itself every second would start its endless animations again each time, so they would hardly
+  // move. This puts them all on one clock: they carry on where they were.
+  function keepMoving(el) {
+    if (!el.getAnimations) return;
+    el.getAnimations({ subtree: true }).forEach(a => {
+      if (a.effect && a.effect.getTiming().iterations === Infinity) a.startTime = 0;
+    });
+  }
+  // The light along the header is on while this page has something running
+  function busy(on) { document.documentElement.toggleAttribute('data-busy', !!on); }
+
   let timer = null;
   function toast(text, linkText, href) {
     let t = document.getElementById('rx-toast');
@@ -89,5 +100,5 @@ window.KKUi = (function () {
     return data;
   }
   const escape = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  return { escape, bytes, pct, h, icon, iconBtn, toast, ask, recall, remember, post };
+  return { escape, bytes, pct, h, icon, iconBtn, toast, ask, recall, remember, post, keepMoving, busy };
 })();

@@ -15,7 +15,7 @@
       h('span', { class: 'q-grip', title: 'Drag to reorder', 'aria-hidden': 'true' }, icon('grip')),
       h('span', { class: 'q-num' }, String(n)),
       h('div', { class: 'q-body' }, h('strong', { class: 'q-name', title: name }, name),
-        h('small', { class: 'muted' }, it.running ? h('i', { class: 'dot live' }) : '', `${it.left} of ${it.files} left · ${bytes(it.left_bytes)}`)),
+        h('small', { class: 'muted' }, it.running ? h('i', { class: 'dot live kk-pulse' }) : '', `${it.left} of ${it.files} left · ${bytes(it.left_bytes)}`)),
       iconBtn('up', `Send ${name} to the front`, null, { 'data-do': 'top', disabled: n === 1 }),
       iconBtn('x', `Take ${name} out of the queue`, null, { 'data-do': 'out' }));
     return li;

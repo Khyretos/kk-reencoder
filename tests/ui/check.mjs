@@ -25,6 +25,19 @@ await lib.waitForTimeout(11000);  // the library progress redraws every 10 s
 const rows = await lib.locator('#libprogress .lp-row:not(.lp-total)').count();
 if (rows !== libsApi.length) problems.push(`error: progress.js: #libprogress has ${rows} rows for ${libsApi.length} libraries after a redraw`);
 if (/Offline|Connecting/.test(await lib.locator('#runstate').textContent())) problems.push('error: shell.js: #runstate does not show a run state');
+// Running jobs move; one that shows no sign of work for minutes, or any while paused, stands still
+const moves = await lib.evaluate(() => {
+  const job = o => Object.assign({ path: '/x/a.mkv', library: 'x', folder: 'a', phase: 'encoding', percent: 10, fps: 5, eta_s: 60, cpu_pct: 0 }, o);
+  const real = Date.now;
+  const first = KKShell.quietFor(job());
+  Date.now = () => real() + 180000;
+  const hung = KKShell.quietFor(job()), working = KKShell.quietFor(job({ cpu_pct: 80 }));
+  Date.now = real;
+  const st = KKShell.status;
+  return { jobs: st.jobs.length, paused: st.paused, cards: document.querySelectorAll('.jobcard.kk-run').length, first, hung, working };
+});
+if (moves.jobs && !moves.paused && moves.cards !== moves.jobs) problems.push(`error: app.js: ${moves.cards} of ${moves.jobs} running jobs move`);
+if (moves.first || moves.working || moves.hung < 120) problems.push(`error: shell.js: quietFor is wrong (${JSON.stringify(moves)})`);
 if (cards) {
   await lib.locator('#folders .folder').first().click({ position: { x: 10, y: 10 } });
   await lib.waitForTimeout(1500);

@@ -1,6 +1,6 @@
 /* Kreative Kompas tool pages: the shared parts (type, app bar, buttons, chips, dialogs).
-   Load order: kk-theme.css, this file, the page's own stylesheet. Page stylesheets use only variables, never a
-   colour of their own, so a new theme is one more block in kk-theme.css and one here.
+   Load order: kk-theme.css, kk-tool.css, this file, the page's own stylesheet. Page stylesheets use only variables, never a
+   colour of their own, so a new theme is one more block in kk-theme.css and one in kk-tool.css.
    Rule: text is --ink or --ink-2 on every surface. Colour sits in dots, bars, borders and filled buttons. */
 
 @font-face { font-family: "Inter"; src: url("inter-ext.woff2") format("woff2"); font-weight: 100 900; font-display: swap;
@@ -8,31 +8,6 @@
 @font-face { font-family: "Inter"; src: url("inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+2215; }
 @font-face { font-family: "JetBrains Mono"; src: url("jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
-
-/* --- Tool page extras per theme ------------------------------------------------------------------ */
-/* kk-theme.css (shared with the main site) brings --bg --surface --field --ink --ink-2 --line --accent --focus ...
-   Below: what tool pages need on top. The --s-* colours stand for a state and were checked for colour blindness. */
-:root, :root[data-kk="kompas-dark"] {
-  --panel-2: #241935; --input: #120c1d; --hover: #2d2042; --line-2: #604c86; --soft: #3a2413;
-  --s-done: #8d5fe0; --s-wait: #e08513; --s-meas: #2aa58a; --s-fail: #e0405e; --s-skip: #7d7393; --s-left: #3a2c55; --s-live: #35c98a;
-  --shadow: 0 18px 50px rgb(0 0 0 / .55);
-}
-:root[data-kk="kompas-light"] {
-  --panel-2: #f8f4fd; --input: #ffffff; --hover: #efe6fa; --line-2: #a78fca; --soft: #fdebd3;
-  --s-done: #6f42b5; --s-wait: #d97706; --s-meas: #1b9a80; --s-fail: #c62848; --s-skip: #9488a8; --s-left: #e4daf2; --s-live: #17895b;
-  --shadow: 0 18px 50px rgb(28 19 41 / .22);
-}
-:root[data-kk="dark"] {
-  --field: #4a4a54;
-  --panel-2: #28282d; --input: #161619; --hover: #303036; --line-2: #5b5b64; --soft: #1b2c48;
-  --s-done: #3f83f0; --s-wait: #d98a1f; --s-meas: #2aa58a; --s-fail: #e0454f; --s-skip: #7f7f88; --s-left: #3a3a41; --s-live: #35c98a;
-  --shadow: 0 18px 50px rgb(0 0 0 / .6);
-}
-:root[data-kk="light"] {
-  --bg: #f4f4f5; --panel-2: #f7f7f8; --input: #ffffff; --hover: #ededf0; --line-2: #a9a9b2; --soft: #e2ebfb;
-  --s-done: #2563d9; --s-wait: #d97706; --s-meas: #1b9a80; --s-fail: #c62838; --s-skip: #8b8b95; --s-left: #e1e1e6; --s-live: #17895b;
-  --shadow: 0 18px 50px rgb(20 20 24 / .2);
-}
 
 /* --- Base --------------------------------------------------------------------------------------- */
 :root { --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
@@ -69,8 +44,8 @@ main { max-width: var(--wrap); margin: 0 auto; padding: 20px var(--gut) 64px; }
   white-space: nowrap; text-decoration: none; transition: background .12s, border-color .12s; }
 .btn:hover:not(:disabled) { background: var(--hover); border-color: var(--ink-2); }
 .btn:disabled { opacity: .45; cursor: default; }
-.btn[aria-pressed="true"] { background: var(--field); border-color: var(--field); color: var(--on-field); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 650; }
+.btn[aria-pressed="true"] { background: var(--pick); border-color: var(--mark); color: var(--ink); }
+.btn.primary { background: var(--btn) var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 650; }
 .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
 .btn.danger { border-color: var(--s-fail); }
 .btn.quiet { border-color: transparent; background: transparent; }
@@ -85,24 +60,23 @@ input::placeholder { color: var(--ink-2); opacity: 1; }
 input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 input.switch { appearance: none; -webkit-appearance: none; flex: none; width: 38px; height: 22px; border-radius: 11px; background: var(--s-skip); position: relative; transition: background .15s; }
 input.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
-input.switch:checked { background: var(--accent); }
+input.switch:checked { background: var(--btn) var(--accent); }
 input.switch:checked::after { transform: translateX(16px); }
 .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-s); overflow: hidden; background: var(--surface); }
 .seg .btn { border: 0; border-radius: 0; }
 
 /* --- Panels, chips, dots, bars ------------------------------------------------------------------ */
+@keyframes kk-in { from { opacity: 0; transform: translateY(8px); } }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
 .dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--c, var(--s-skip)); }
-.dot.live { background: var(--s-live); animation: kk-live 1.8s ease-out infinite; }
-@keyframes kk-live { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--s-live) 60%, transparent); } 80%, to { box-shadow: 0 0 0 7px transparent; } }
+.dot.live { background: var(--s-live); }
 .tag { display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line); font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--line-2); background: var(--surface);
   color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
 .chip:hover { background: var(--hover); }
 .chip b { font-weight: 650; }
-.chip[aria-pressed="true"] { background: var(--field); border-color: var(--field); color: var(--on-field); }
-.chip[aria-pressed="true"] .dot { box-shadow: 0 0 0 2px var(--on-field); }
+.chip[aria-pressed="true"] { background: var(--pick); border-color: var(--mark); color: var(--ink); }
 .bar { height: 6px; border-radius: 3px; background: var(--s-left); overflow: hidden; }
 .bar .fill { height: 100%; border-radius: 3px; background: var(--c, var(--s-done)); transition: width .5s ease-out; }
 

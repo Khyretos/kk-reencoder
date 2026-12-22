@@ -147,7 +147,7 @@ window.KKDetail = {
       const statusChip = document.createElement('td');
       const statusLabel = this.getStatusLabel(file.status);
       statusChip.className = 'st';
-      const dot = { pending: 'd-left', running: 'live', predicted: 'd-meas', staged: 'd-wait', confirmed: 'd-wait', encoded: 'd-done', skipped: 'd-skip', failed: 'd-fail' }[file.status];
+      const dot = { pending: 'd-left', running: 'live kk-pulse', predicted: 'd-meas', staged: 'd-wait', confirmed: 'd-wait', encoded: 'd-done', skipped: 'd-skip', failed: 'd-fail' }[file.status];
       statusChip.append(KKUi.h('span', { class: 'f-word' }, KKUi.h('i', { class: 'dot ' + dot }), statusLabel));
       const why = this.reasonText(file);
       if (why) {

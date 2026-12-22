@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- Every colour comes from the company palette again; the header is violet in the Kompas themes.
+- Running work moves: the running jobs glow and turn, light runs through their bars and along the header. A job that shows no sign of work for two minutes, a pause or a lost connection stands still, and the page says so.
+
 ## 1.1.0
 
 - New look for both pages: one header, fewer words, filter chips with counts, and four themes (Light, Dark, Kompas light, Kompas dark) or follow the device. The themes are the same files as on the main site, so the pages match. The old System, Dark, Light and Grey choice is replaced.

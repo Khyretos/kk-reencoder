@@ -41,11 +41,33 @@
     return b;
   }
 
+  // How many seconds a job has shown no sign of work: nothing in its progress changed and it uses no processor time.
+  // 0 while it is fine. A job that hangs must not look busy.
+  const QUIET_S = 120;
+  const lastSign = new Map();
+  function quietFor(j) {
+    const now = Date.now() / 1000;
+    const sign = [j.phase, j.percent, j.fps, j.eta_s].join();
+    const seen = lastSign.get(j.path);
+    if (!seen || seen.sign !== sign || typeof j.cpu_pct !== 'number' || j.cpu_pct >= 1) {
+      lastSign.set(j.path, { sign, at: now });
+      return 0;
+    }
+    return now - seen.at >= QUIET_S ? now - seen.at : 0;
+  }
+
+  // The service stopped answering: nothing on the page may look busy
+  function standStill() {
+    ['kk-run', 'kk-flow', 'kk-pulse'].forEach(c => document.querySelectorAll('.' + c).forEach(e => e.classList.remove(c)));
+  }
+
   function setRun(cls, text, title) {
     const rs = $('runstate');
     if (!rs) return;
     rs.className = 'runstate ' + cls;
-    rs.querySelector('.dot').className = 'dot' + (cls === 'running' ? ' live' : '');
+    // a running service turns, everything else stands still
+    rs.querySelector('i').className = cls === 'running' ? 'kk-spin' : 'dot';
+    KKUi.busy(cls === 'running');
     rs.querySelector('.rs-text').textContent = text;
     rs.title = title || '';
   }
@@ -54,10 +76,13 @@
     const btn = $('pause');
     if (!s) {
       setRun('offline', 'Offline', 'The service does not answer');
+      standStill();
       if (btn) btn.disabled = true;
       return;
     }
     const jobs = (s.jobs || []).length;
+    [...lastSign.keys()].forEach(p => { if (!(s.jobs || []).some(j => j.path === p)) lastSign.delete(p); });
+    const stuck = jobs > 0 && s.jobs.every(j => quietFor(j) > 0);
     const paused = !!s.paused;
     document.body.classList.toggle('is-paused', paused);
     document.title = (paused ? '⏸ Paused · ' : '') + baseTitle;
@@ -68,6 +93,7 @@
       btn.title = paused ? 'Resume encoding: frozen jobs carry on where they were' : 'Pause all encoding and quality checks';
     }
     if (paused) setRun('paused', jobs ? `Paused · ${jobs} frozen` : 'Paused', 'Nothing runs until you press Resume');
+    else if (stuck) setRun('stuck', 'No progress', 'The running jobs have shown no sign of work for minutes');
     else if (jobs) setRun('running', `Encoding · ${jobs}`, `${jobs} file${jobs === 1 ? '' : 's'} in progress`);
     else if (s.scanning) setRun('running', 'Scanning', 'Looking for new or changed files');
     else setRun('idle', 'Idle', 'Nothing to do right now');
@@ -117,6 +143,7 @@
   }
 
   window.KKShell = {
+    quietFor,
     apply(s) {
       lastApply = Date.now();
       if (busy) return;  // a toggle is under way: keep showing what was asked for
