@@ -11,12 +11,12 @@
     <link rel="stylesheet" href="/static/style.css">
     <link rel="icon" type="image/png" href="/static/favicon-32.png">
     <script src="/static/kk-theme.js"></script>
-    <script defer src="/static/kk-fx.js" data-glow=".chip, .lp-row"></script>
+    <script defer src="/static/kk-fx.js" data-tilt=".kk-tile" data-glow=".kk-row, .kk-rows tbody > tr, .kk-rows li, .kk-panel, .folder" data-reveal=".ov-grid > .card"></script>
 </head>
-<body>
+<body data-kk-hero>
     <header class="appbar kk-bar">
         <a class="brand" href="/" aria-label="Reencoder home">
-            <img src="/static/logo.svg" alt="">
+            <img class="kk-logo" src="/static/logo.svg" alt="">
             <span class="name">Reencoder</span>
         </a>
         <nav class="tabs" aria-label="Pages">
@@ -26,15 +26,15 @@
         <div class="controls" role="group" aria-label="Encoder controls">
             <span id="runstate" class="runstate" role="status" aria-live="polite"><i class="dot"></i><span class="rs-text">Connecting…</span></span>
             <button id="pause" type="button" class="btn"><span class="ico" aria-hidden="true"></span><span class="lbl">Pause</span></button>
-            <div data-kk-picker></div>
+            <div data-kk-picker data-motion="Animations"></div>
         </div>
     </header>
 
     <main class="overview">
-        <section id="hero">
+        <section id="hero" class="kk-panel">
             <div class="hero-head">
                 <div>
-                    <div class="hero-num" id="saved-big"></div>
+                    <div class="hero-num kk-name" id="saved-big"></div>
                     <p id="saved-sub"></p>
                 </div>
                 <div class="seg" id="range" role="group" aria-label="Period">
@@ -54,7 +54,7 @@
             </section>
             <section id="ch-top" class="card">
                 <h2>Biggest savings</h2>
-                <ol id="top-list"></ol>
+                <ol id="top-list" class="kk-rows"></ol>
                 <button type="button" class="btn small quiet" id="top-more" hidden></button>
             </section>
             <section id="ch-codecs" class="card">

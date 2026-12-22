@@ -147,7 +147,7 @@
     const old = new Map([...els['job-list'].children].map(c => [c.dataset.path, c]));
     els['job-list'].replaceChildren(...jobs.map(j => {
       const p = Math.min(100, j.percent || 0);
-      const c = old.get(j.path) || h('button', { type: 'button', class: 'jobcard', data: { path: j.path }, title: 'Open this series', onclick: () => openSeries(`${j.library}/${j.folder}`) },
+      const c = old.get(j.path) || h('button', { type: 'button', class: 'jobcard kk-tile', data: { path: j.path }, title: 'Open this series', onclick: () => openSeries(`${j.library}/${j.folder}`) },
         h('span', { class: 'job-head' }, h('i', { class: 'kk-spin', 'aria-hidden': 'true' }), h('strong', null, titleOf({ name: j.folder })), h('b', { class: 'job-pct' })),
         h('span', { class: 'job-file muted' }, j.path.split('/').pop()),
         h('span', { class: 'bar' }, h('span', { class: 'fill' })),
@@ -194,9 +194,13 @@
     if (l) els.allbar.replaceChildren(KKProgress.segbar(l, setFilter));
   }
   function renderFilters(pool) {
+    // the same figures: leave the buttons alone, so the one under the mouse stays lit
+    const counts = FILTERS.map(f => pool.filter(f[3]).length), sig = [state.filter, state.paused, ...counts].join();
+    if (els.filter.dataset.sig === sig) return;
+    els.filter.dataset.sig = sig;
     const had = els.filter.contains(document.activeElement) && document.activeElement.dataset.key;
-    els.filter.replaceChildren(...FILTERS.map(([key, label, dot, test]) => {
-      const n = pool.filter(test).length;
+    els.filter.replaceChildren(...FILTERS.map(([key, label, dot], i) => {
+      const n = counts[i];
       if (!n && key !== state.filter && key !== 'all') return '';
       return h('button', { type: 'button', class: 'chip kk-pill', data: { key }, 'aria-pressed': String(key === state.filter), onclick: () => setFilter(key === state.filter ? 'all' : key) },
         dot && h('i', { class: `dot ${dot === 'live' ? (n && !state.paused ? 'live kk-pulse' : 'live') : 'd-' + dot}` }), label, h('b', null, num(n)));
@@ -218,7 +222,7 @@
     // Reuse a card while nothing it shows has changed: rebuilding ~900 cards every poll froze phones
     // for about 2 s and swallowed taps.
     const cards = shown.map(([key, f]) => {
-      const sig = JSON.stringify(f) + '|' + state.mode + '|' + state.selected.has(key);
+      const sig = JSON.stringify(f) + '|' + state.mode + '|' + state.view + '|' + state.selected.has(key);
       let hit = state.cards.get(key);
       if (!hit || hit.sig !== sig) {
         hit = { sig, el: card(f, key) };
@@ -274,7 +278,7 @@
       renderBulk();
     });
     const measureOnly = state.mode === 'manual' && !f.encode;
-    const el = h('div', { class: 'folder kk-row' + (pick.checked ? ' picked' : ''), data: { key } },
+    const el = h('div', { class: (state.view === 'grid' ? 'folder kk-tile' : 'folder kk-row') + (pick.checked ? ' picked' : ''), data: { key } },
       pick,
       h('div', { class: 'f-name' },
         h('button', { type: 'button', class: 'folder-name', title: `${f.library}/${f.name}` }, titleOf(f)),
@@ -405,6 +409,7 @@
     remember('kk-reencoder-view', state.view);
     ['grid', 'list'].forEach(x => els['view-' + x].setAttribute('aria-pressed', String(x === state.view)));
     els.folders.className = state.view;
+    if (Object.keys(state.folders).length) renderFolders();
   }
 
   function init() {

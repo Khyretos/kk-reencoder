@@ -4,7 +4,7 @@
    - soft light behind .hero or [data-kk-hero], which moves a little with the mouse
    - light that follows the mouse on buttons, pills, cards and [data-kk-glow];
      more elements can be named in the script tag, data-glow=".chip, .job-card"
-   - tilt on .card and [data-kk-tilt]
+   - tilt on .card and [data-kk-tilt]; more elements can be named in data-tilt=".tile"
    - blocks that arrive while scrolling: only the ones named in the script tag,
      data-reveal=".head, .card". Do not name lists that redraw themselves.
    It also sets data-scrolled on <html> while the page is scrolled, for the glass header. */
@@ -13,8 +13,13 @@
   window.__kkfx = true;
 
   const tag = document.currentScript;
-  /* follows the system's "reduce motion"; ?kkmotion in the address turns movement on for a test */
-  const reduce = !/[?&]kkmotion\b/.test(location.search) && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* kk-theme.js decides: the system's "reduce motion", the switch in the menu, or ?kkmotion in the address.
+     A page without kk-theme.js can keep its own switch in localStorage "kk-motion": on or off. */
+  let move = null;
+  try { move = localStorage.getItem('kk-motion'); } catch { /* follow the system */ }
+  if (/[?&]kkmotion\b/.test(location.search)) move = 'on';
+  const reduce = window.kkTheme && kkTheme.still ? kkTheme.still()
+    : move === 'on' ? false : move === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const root = document.documentElement;
   root.classList.add('kk-fx');
@@ -63,7 +68,7 @@
 
   /* ── Light that follows the mouse, and tilt ── */
   if (mouse) {
-    const TILT = '.card, [data-kk-tilt]';
+    const TILT = '.card, [data-kk-tilt]' + (tag && tag.dataset.tilt ? ', ' + tag.dataset.tilt : '');
     const GLOW = '.btn, .kk-btn, .points button, .chips button, .kk-pill, .kk-card, [data-kk-glow], ' + TILT + (tag && tag.dataset.glow ? ', ' + tag.dataset.glow : '');
     document.addEventListener('pointermove', e => {
       /* every element under the mouse: a button inside a card, and the card */

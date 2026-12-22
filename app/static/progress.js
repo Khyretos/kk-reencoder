@@ -54,6 +54,9 @@
     pct, segbar, SEGMENTS, total,
     render(el, libs, chosen, pick) {
       if (!libs || !libs.length) { el.replaceChildren(h('p', { class: 'muted' }, 'No libraries scanned yet.')); return; }
+      const sig = JSON.stringify([libs, chosen]);   // the same figures: the tile under the mouse stays as it is
+      if (el.dataset.sig === sig) return;
+      el.dataset.sig = sig;
       const had = el.contains(document.activeElement) ? [...el.children].indexOf(document.activeElement) : -1;
       const rows = [...libs].sort((a, b) => (b.original_bytes || 0) - (a.original_bytes || 0));
       if (libs.length > 1) rows.unshift(total(libs));

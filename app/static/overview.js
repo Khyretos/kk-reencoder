@@ -2,7 +2,7 @@
 // Overview page: what was saved, over time, per library, per series and per codec, plus the encoder's load.
 // Data: GET /api/overview every 15 s, GET /api/status every 2 s. Line and bar charts are Apache ECharts.
 (function () {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = kkTheme.still();
     const charts = {};
     const loadHistory = [];
     let lastOverview = null;
@@ -64,6 +64,15 @@
     }
 
     // ---- hero ----
+    // Only when something changed, or a row would be replaced under the mouse and start its movement again
+    const shown = {};
+    function show(id, nodes) {
+        const text = nodes.map(n => n.outerHTML).join('');
+        if (shown[id] === text) return;
+        shown[id] = text;
+        document.getElementById(id).replaceChildren(...nodes);
+    }
+
     function hero(t) {
         const saved = Math.max(0, t.saved_bytes || 0);
         const all = Math.max(saved, t.estimated_saved_bytes || t.projected_saved_bytes || 0);
@@ -75,8 +84,8 @@
             ['Done', t.encoded, 'd-done'], ['To confirm', t.staged, 'd-wait'], ['To finalize', t.confirmed, 'd-wait'],
             ['To do', t.pending, 'd-left'], ['Skipped', t.skipped, 'd-skip'], ['Failed', t.failed, 'd-fail'],
         ];
-        document.getElementById('hero-stats').replaceChildren(...stats.map(([k, v, dot]) =>
-            h('div', null, h('dt', null, h('i', { class: 'dot ' + dot }), k), h('dd', null, (v || 0).toLocaleString()))));
+        show('hero-stats', stats.map(([k, v, dot]) =>
+            h('div', { class: 'kk-stat' }, h('dt', null, h('i', { class: 'dot ' + dot }), k), h('dd', { class: 'kk-fig' }, (v || 0).toLocaleString()))));
     }
 
     function countUp(el, target) {
@@ -135,12 +144,12 @@
     function top(list) {
         const all = list.filter(x => x.saved_bytes > 0), rows = allTop ? all : all.slice(0, 8);
         const max = rows.length ? rows[0].saved_bytes : 1;
-        document.getElementById('top-list').replaceChildren(...rows.map(r => {
+        show('top-list', [...rows.map(r => {
             const fill = h('div', { class: 'fill' });
             fill.style.width = r.saved_bytes / max * 100 + '%';
             const name = r.name.split('/').pop();
             return h('li', null, h('span', { title: `${r.library}/${r.name}` }, name), h('div', { class: 'bar' }, fill), h('b', null, fmtBytes(r.saved_bytes)), h('small', { class: 'muted' }, `−${Math.round(r.saved_pct)}%`));
-        }), ...(rows.length ? [] : [h('li', { class: 'muted' }, 'Nothing measured yet')]));
+        }), ...(rows.length ? [] : [h('li', { class: 'muted' }, 'Nothing measured yet')])]);
         const more = document.getElementById('top-more');
         more.hidden = all.length <= 8;
         more.textContent = allTop ? 'Show fewer' : `Show all ${all.length}`;

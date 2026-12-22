@@ -11,12 +11,12 @@
     <link rel="stylesheet" href="/static/style.css">
     <link rel="icon" type="image/png" href="/static/favicon-32.png">
     <script src="/static/kk-theme.js"></script>
-    <script defer src="/static/kk-fx.js" data-glow=".chip, .lp-row"></script>
+    <script defer src="/static/kk-fx.js" data-tilt=".kk-tile" data-glow=".kk-row, .kk-rows tbody > tr, .kk-rows li, .kk-panel, .folder"></script>
 </head>
-<body>
+<body data-kk-hero>
     <header class="appbar kk-bar">
         <a class="brand" href="/" aria-label="Reencoder home">
-            <img src="/static/logo.svg" alt="">
+            <img class="kk-logo" src="/static/logo.svg" alt="">
             <span class="name">Reencoder</span>
         </a>
         <nav class="tabs" aria-label="Pages">
@@ -26,31 +26,31 @@
         <div class="controls" role="group" aria-label="Encoder controls">
             <span id="runstate" class="runstate" role="status" aria-live="polite"><i class="dot"></i><span class="rs-text">Connecting…</span></span>
             <button id="pause" type="button" class="btn"><span class="ico" aria-hidden="true"></span><span class="lbl">Pause</span></button>
-            <div data-kk-picker></div>
+            <div data-kk-picker data-motion="Animations"></div>
         </div>
     </header>
 
     <main class="library">
         <div id="notice" role="status" hidden></div>
 
-        <section id="tiles" aria-label="Totals">
-            <div class="tile t-progress">
-                <div class="tile-value"></div>
+        <section id="tiles" class="kk-panel" aria-label="Totals">
+            <div class="tile t-progress kk-stat">
+                <div class="tile-value kk-fig kk-name"></div>
                 <div class="tile-label">re-encoded</div>
                 <div class="tile-sub"></div>
             </div>
-            <div class="tile t-saved">
-                <div class="tile-value"></div>
+            <div class="tile t-saved kk-stat">
+                <div class="tile-value kk-fig"></div>
                 <div class="tile-label">saved so far</div>
                 <div class="tile-sub"></div>
             </div>
-            <div class="tile t-disk">
-                <div class="tile-value"></div>
+            <div class="tile t-disk kk-stat">
+                <div class="tile-value kk-fig"></div>
                 <div class="tile-label">on disk now</div>
                 <div class="tile-sub"></div>
             </div>
-            <div class="tile t-expected">
-                <div class="tile-value"></div>
+            <div class="tile t-expected kk-stat">
+                <div class="tile-value kk-fig"></div>
                 <div class="tile-label">expected when done</div>
                 <div class="tile-sub"></div>
             </div>
