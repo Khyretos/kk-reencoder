@@ -1,6 +1,11 @@
 <p align="center">
-  <img src="docs/branding/banner.png" alt="Kreative Reencoder: same picture, less space" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/branding/banner-dark.png">
+    <img src="docs/branding/banner-light.png" alt="Kreative Reencoder: Same picture. Less space." width="100%">
+  </picture>
 </p>
+
+Kreative Reencoder re-encodes a video library to AV1, only where a check proves the picture stays the same.
 
 # Kreative Reencoder
 
