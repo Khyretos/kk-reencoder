@@ -8,10 +8,10 @@
   var KEY = "kk-theme";
   var THEMES = [
     ["auto", "Follow my device", "#f4eefc", "#0c0917"],
-    ["kompas-light", "Kompas light", "#f4eefc", "#5c398e"],
-    ["kompas-dark", "Kompas dark", "#0c0917", "#f3941f"],
-    ["light", "Light", "#ffffff", "#161618"],
-    ["dark", "Dark", "#111113", "#c8c8ce"]
+    ["kompas-light", "Kompas light", "#f4eefc", "#f3941f"],
+    ["kompas-dark", "Kompas dark", "#0c0917", "#bf4eff"],
+    ["light", "Light", "#ffffff", "#5c398e"],
+    ["dark", "Dark", "#000000", "#5c398e"]
   ];
   var root = document.documentElement;
   var os = window.matchMedia("(prefers-color-scheme: light)");
@@ -21,6 +21,7 @@
   try {
     var saved = localStorage.getItem(KEY);
     if (known(saved)) chosen = saved;
+    else if (localStorage.getItem("theme") === "light") chosen = "kompas-light";   // chosen on the site before the four themes
   } catch (e) { /* private mode: not remembered */ }
 
   function shown() { return chosen === "auto" ? (os.matches ? "kompas-light" : "kompas-dark") : chosen; }
@@ -28,6 +29,7 @@
   function apply() {
     var now = shown();
     root.dataset.kk = now;
+    root.classList.toggle("dark", now.indexOf("dark") >= 0);   // for style sheets that only know light and dark
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = getComputedStyle(root).getPropertyValue("--bg").trim();
     document.querySelectorAll(".kk-menu button").forEach(function (b) {

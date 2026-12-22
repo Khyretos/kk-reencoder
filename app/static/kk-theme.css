@@ -2,90 +2,128 @@
    Load this file and kk-theme.js in <head>. Use the variables, never raw colours.
    html[data-kk] is one of: light, dark, kompas-light, kompas-dark.
 
-   Rules: text is --ink or --ink-2 only. --mark is for icons and small marks, never for text.
-   On --field use --on-field. On --accent use --on-accent. */
+   Every colour comes from the company palette: brand/palette.css and brand/palette.md in
+   the kreative-kompas repository. Do not add others. A theme only chooses between them, or
+   makes one of them see-through.
 
+   --ink, --ink-2   text, and nothing else is text
+   --mark           icons and small marks          --live  bars and lights that show a running thing
+   --accent, --btn  main buttons (text: --on-accent)
+   --accent-2       second buttons (text: --on-accent-2)
+   --pick           the chosen row or tab (text: --ink)
+   --field          a filled band (text: --on-field)
+   --name, --glow   the signature gradient and glow; "none" in the two standard themes */
+
+:root {
+  --kk-night: #0c0917;
+  --kk-plum: #1c1329;
+  --kk-plum-2: #2c1f3f;
+  --kk-violet: #5c398e;
+  --kk-lilac: #cca9ff;
+  --kk-neon: #bf4eff;
+  --kk-orange: #f3941f;
+  --kk-orange-light: #f7ae55;
+  --kk-orange-tint: #fde7cc;
+  --kk-pink: #f15bb5;
+  --kk-mist: #f4eefc;
+  --kk-white: #ffffff;
+  --kk-black: #000000;
+  --kk-orange-ink: #8a5a00;
+  --kk-neon-ink: #7b2fb5;
+  --kk-muted-light: #5e5873;
+  --kk-text-2-dark: #c8c4d8;   /* secondary text on dark, "Bright text" in palette.md */
+  --kk-gradient-text: linear-gradient(90deg, #bf4eff, #f15bb5, #f3941f);
+}
+
+/* Dark: what Kompas dark and Dark share */
 :root,
-:root[data-kk="kompas-dark"] {
+:root[data-kk$="dark"] {
   color-scheme: dark;
-  --bg: #0c0917;
-  --bg-2: #140d22;
-  --surface: #1c1329;
-  --field: #5c398e;
-  --on-field: #ffffff;
-  --field-line: #8562b8;
-  --ink: #ffffff;
-  --ink-2: #d3cae0;
-  --line: #3a2a52;
-  --accent: #f3941f;
-  --on-accent: #160d22;
-  --accent-hover: #ffab45;
-  --mark: #f3941f;
-  --logo-a: #f3941f;
-  --logo-b: #cca9ff;
-  --map: #5c398e;
-  --focus: #cca9ff;
-}
-:root[data-kk="kompas-light"] {
-  color-scheme: light;
-  --bg: #f4eefc;
-  --bg-2: #ffffff;
-  --surface: #ffffff;
-  --field: #5c398e;
-  --on-field: #ffffff;
-  --field-line: #8562b8;
-  --ink: #1c1329;
-  --ink-2: #493c5c;
-  --line: #d6c7ec;
-  --accent: #5c398e;
-  --on-accent: #ffffff;
-  --accent-hover: #492a76;
-  --mark: #f3941f;
-  --logo-a: #f3941f;
-  --logo-b: #5c398e;
-  --map: #b896e6;
-  --focus: #5c398e;
-}
-:root[data-kk="light"] {
-  color-scheme: light;
-  --bg: #ffffff;
-  --bg-2: #f4f4f5;
-  --surface: #ffffff;
-  --field: #1f1f23;
-  --on-field: #ffffff;
-  --field-line: #55555d;
-  --ink: #161618;
-  --ink-2: #4b4b52;
-  --line: #d9d9de;
-  --accent: #161618;
-  --on-accent: #ffffff;
-  --accent-hover: #3a3a40;
-  --mark: #d97a06;
-  --logo-a: #f3941f;
-  --logo-b: #5c398e;
-  --map: #bdbdc6;
-  --focus: #161618;
+  --bg: var(--kk-night);
+  --bg-2: var(--kk-plum);
+  --surface: var(--kk-plum-2);
+  --ink: var(--kk-white);
+  --ink-2: var(--kk-text-2-dark);
+  --line: color-mix(in srgb, var(--kk-neon) 30%, transparent);
+  --field: var(--kk-violet);
+  --on-field: var(--kk-white);
+  --field-line: var(--kk-lilac);
+  --accent: var(--kk-violet);
+  --on-accent: var(--kk-white);
+  --accent-hover: var(--kk-neon-ink);
+  --btn: linear-gradient(90deg, var(--kk-violet), var(--kk-neon-ink));
+  --accent-2: var(--kk-orange);
+  --on-accent-2: var(--kk-plum);
+  --accent-2-hover: var(--kk-orange-light);
+  --mark: var(--kk-orange);
+  --live: var(--kk-neon);
+  --pick: color-mix(in srgb, var(--kk-orange) 16%, transparent);
+  --logo-a: var(--kk-orange);
+  --logo-b: var(--kk-lilac);
+  --map: var(--kk-violet);
+  --focus: var(--kk-orange);
+  --name: var(--kk-gradient-text);
+  --glow: radial-gradient(48rem 34rem at 88% -8%, color-mix(in srgb, var(--kk-neon) 30%, transparent), transparent 70%),
+    radial-gradient(40rem 30rem at -6% 104%, color-mix(in srgb, var(--kk-pink) 22%, transparent), transparent 70%),
+    radial-gradient(26rem 20rem at 52% 58%, color-mix(in srgb, var(--kk-orange) 9%, transparent), transparent 70%);
 }
 :root[data-kk="dark"] {
-  color-scheme: dark;
-  --bg: #111113;
-  --bg-2: #18181b;
-  --surface: #202024;
-  --field: #2a2a2f;
-  --on-field: #ffffff;
-  --field-line: #55555d;
-  --ink: #ffffff;
-  --ink-2: #c8c8ce;
-  --line: #37373d;
-  --accent: #ffffff;
-  --on-accent: #111113;
-  --accent-hover: #d6d6dc;
-  --mark: #f3941f;
-  --logo-a: #f3941f;
-  --logo-b: #cca9ff;
-  --map: #4a4a52;
-  --focus: #ffffff;
+  --bg: var(--kk-black);
+  --bg-2: var(--kk-night);
+  --surface: var(--kk-plum);
+  --line: color-mix(in srgb, var(--kk-lilac) 26%, transparent);
+  --field: var(--kk-plum-2);
+  --btn: linear-gradient(var(--kk-violet), var(--kk-violet));
+  --live: var(--kk-lilac);
+  --name: none;
+  --glow: none;
 }
+
+/* Light: what Kompas light and Light share */
+:root[data-kk$="light"] {
+  color-scheme: light;
+  --bg: var(--kk-mist);
+  --bg-2: var(--kk-white);
+  --surface: var(--kk-white);
+  --ink: var(--kk-plum);
+  --ink-2: var(--kk-muted-light);
+  --line: color-mix(in srgb, var(--kk-violet) 26%, transparent);
+  --field: var(--kk-violet);
+  --on-field: var(--kk-white);
+  --field-line: var(--kk-lilac);
+  --accent: var(--kk-violet);
+  --on-accent: var(--kk-white);
+  --accent-hover: var(--kk-neon-ink);
+  --btn: linear-gradient(90deg, var(--kk-violet), var(--kk-neon-ink));
+  --accent-2: var(--kk-orange);
+  --on-accent-2: var(--kk-plum);
+  --accent-2-hover: var(--kk-orange-light);
+  --mark: var(--kk-orange-ink);
+  --live: var(--kk-neon);
+  --pick: var(--kk-orange-tint);
+  --logo-a: var(--kk-orange);
+  --logo-b: var(--kk-violet);
+  --map: var(--kk-lilac);
+  --focus: var(--kk-orange-ink);
+  --name: linear-gradient(90deg, var(--kk-violet), var(--kk-neon-ink));
+  --glow: radial-gradient(48rem 34rem at 88% -8%, color-mix(in srgb, var(--kk-neon) 20%, transparent), transparent 70%),
+    radial-gradient(40rem 30rem at -6% 104%, color-mix(in srgb, var(--kk-pink) 16%, transparent), transparent 70%),
+    radial-gradient(26rem 20rem at 52% 58%, color-mix(in srgb, var(--kk-orange) 9%, transparent), transparent 70%);
+}
+:root[data-kk="light"] {
+  --bg: var(--kk-white);
+  --bg-2: var(--kk-mist);
+  --line: color-mix(in srgb, var(--kk-plum) 20%, transparent);
+  --field: var(--kk-plum);
+  --btn: linear-gradient(var(--kk-violet), var(--kk-violet));
+  --live: var(--kk-violet);
+  --name: none;
+  --glow: none;
+}
+
+/* A word in the signature gradient (large text only). Plain text in the standard themes. */
+:root[data-kk^="kompas"] .kk-name { background: var(--name); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (forced-colors: active) { :root[data-kk] .kk-name { background: none; color: CanvasText; } }
 
 /* The picker that kk-theme.js puts in every [data-kk-picker] */
 .kk-pick { position: relative; }
@@ -98,7 +136,7 @@
 .kk-menu {
   position: absolute; inset-block-start: calc(100% + 6px); inset-inline-end: 0; z-index: 50;
   width: max-content; min-width: 232px; padding: 6px; border: 1px solid var(--line); border-radius: 14px;
-  background: var(--surface); color: var(--ink); box-shadow: 0 14px 40px rgb(0 0 0 / .28);
+  background: var(--surface); color: var(--ink); box-shadow: 0 14px 40px color-mix(in srgb, var(--kk-black) 28%, transparent);
 }
 .kk-menu[hidden] { display: none; }
 .kk-menu button {

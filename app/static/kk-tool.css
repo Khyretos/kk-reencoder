@@ -1,0 +1,76 @@
+/* Kreative Kompas tool pages: what a tool needs on top of kk-theme.css. The same file in CI, the re-encoder,
+   MeTube, Kreative Studio and BroadcastBox: change it in all five. Colours come from the company palette in
+   kk-theme.css. Only the states (--s-*) are extra: the palette has none, so these are the ones the CI page
+   always had. A state never stands alone, there is always a word or an icon with it.
+
+   --s-*       good, running, waiting, queued or measuring, failed, skipped, still to do
+   --on-state  text on a filled state bar */
+
+:root, :root[data-kk$="dark"] {
+  --panel-2: var(--kk-plum); --input: var(--kk-plum); --hover: color-mix(in srgb, var(--kk-lilac) 14%, transparent); --line-2: color-mix(in srgb, var(--kk-lilac) 45%, transparent);
+  --soft: var(--pick);
+  --s-done: #4ade80; --s-live: #4ade80; --s-wait: var(--kk-orange); --s-meas: var(--kk-lilac); --s-fail: #ff5c7a; --s-skip: #9d8cc4;
+  --s-left: color-mix(in srgb, var(--kk-lilac) 22%, transparent); --on-state: var(--kk-plum);
+  --shadow: 0 18px 50px rgb(0 0 0 / .55);
+}
+:root[data-kk="dark"] { --panel-2: var(--kk-plum-2); --input: var(--kk-plum-2); }
+:root[data-kk$="light"] {
+  --panel-2: var(--kk-mist); --input: var(--kk-white); --hover: color-mix(in srgb, var(--kk-violet) 10%, transparent); --line-2: color-mix(in srgb, var(--kk-violet) 55%, transparent);
+  --s-done: #15803d; --s-live: #15803d; --s-wait: #d97706; --s-meas: var(--kk-violet); --s-fail: #be123c; --s-skip: #8b7bb0;
+  --s-left: color-mix(in srgb, var(--kk-violet) 16%, transparent); --on-state: var(--kk-white);
+  --shadow: 0 18px 50px rgb(28 19 41 / .22);
+}
+
+/* The app header is violet in the Kompas themes, with white text. Orange on violet is always the light orange. */
+:root[data-kk^="kompas"] .kk-bar {
+  color-scheme: dark; background: var(--kk-violet); color: var(--kk-white);
+  --surface: var(--kk-violet); --panel-2: var(--kk-plum-2); --input: var(--kk-plum-2); --hover: color-mix(in srgb, var(--kk-white) 14%, transparent);
+  --ink: var(--kk-white); --ink-2: var(--kk-mist); --line: color-mix(in srgb, var(--kk-white) 20%, transparent); --line-2: color-mix(in srgb, var(--kk-white) 45%, transparent);
+  --mark: var(--kk-orange-light); --focus: var(--kk-orange-light); --s-done: #4ade80; --s-live: #4ade80; --s-wait: var(--kk-orange-light); --s-meas: var(--kk-lilac); --s-fail: #ff5c7a; --s-skip: #9d8cc4;
+}
+/* What hangs from the header is a panel again */
+:root[data-kk="kompas-dark"] .kk-bar :is(.kk-menu, .dropdown-menu, .studio-target) {
+  --surface: var(--kk-plum-2); --panel-2: var(--kk-plum); --ink-2: var(--kk-text-2-dark); --hover: color-mix(in srgb, var(--kk-lilac) 14%, transparent); --mark: var(--kk-orange); --focus: var(--kk-orange);
+}
+:root[data-kk="kompas-light"] .kk-bar :is(.kk-menu, .dropdown-menu, .studio-target) {
+  color-scheme: light; color: var(--kk-plum); --surface: var(--kk-white); --panel-2: var(--kk-mist); --ink: var(--kk-plum); --ink-2: var(--kk-muted-light);
+  --hover: color-mix(in srgb, var(--kk-violet) 10%, transparent); --line: color-mix(in srgb, var(--kk-violet) 26%, transparent); --line-2: color-mix(in srgb, var(--kk-violet) 55%, transparent);
+  --mark: var(--kk-orange-ink); --focus: var(--kk-orange-ink);
+}
+:root[data-kk="kompas-light"] .kk-bar .on-light { display: none !important; }
+:root[data-kk="kompas-light"] .kk-bar .on-dark { display: block !important; }
+
+/* --- Alive ------------------------------------------------------------------------------------------
+   Whatever is running moves, so one look says it is not stuck. Only put these on while the work really goes on:
+   take them off when it is done, paused, waiting, or has stopped answering.
+     .kk-spin    turning ring, next to the name of a running thing
+     .kk-run     the card or row of a running thing: glows, with a light passing along its top
+     .kk-flow    the filled part of a progress bar: a light runs through it
+     .kk-pulse   a dot that sends out rings
+     html[data-busy]  the tool is working: a light passes along the bottom of the header
+   Only transform and opacity move, so the page stays light while it is open all day. */
+.kk-spin { display: inline-block; flex: none; width: 15px; height: 15px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--mark) 28%, transparent); border-top-color: var(--mark); animation: kk-spin .9s linear infinite; }
+@keyframes kk-spin { to { transform: rotate(1turn); } }
+
+.kk-run { position: relative; }
+.kk-run::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 1.5px var(--mark), 0 0 20px color-mix(in srgb, var(--mark) 55%, transparent); animation: kk-glow 2s ease-in-out infinite; }
+@keyframes kk-glow { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+.kk-run::after, :root[data-busy] .kk-bar::after { content: ""; position: absolute; left: 0; top: 0; width: 40%; height: 3px; border-radius: 3px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--kk-neon), var(--mark), transparent); animation: kk-pass 2.2s ease-in-out infinite; }
+@keyframes kk-pass { 0% { transform: translateX(0); opacity: 0; } 20%, 80% { opacity: 1; } 100% { transform: translateX(150%); opacity: 0; } }
+:root[data-busy] .kk-bar::after { top: auto; bottom: -1px; animation-duration: 3.2s; }
+
+.kk-flow { position: relative; overflow: hidden; }
+.kk-flow::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--kk-white) 75%, transparent), transparent); animation: kk-flow 1.5s linear infinite; }
+@keyframes kk-flow { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+.kk-pulse { position: relative; }
+.kk-pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: kk-ring 1.6s ease-out infinite; }
+@keyframes kk-ring { from { transform: scale(1); opacity: .75; } to { transform: scale(3); opacity: 0; } }
+
+/* Asked for less motion: nothing travels or turns, but running things still breathe, or they would look stuck */
+@media (prefers-reduced-motion: reduce) {
+  :root .kk-spin.kk-spin, :root .kk-run.kk-run::before, :root .kk-pulse.kk-pulse { animation: kk-breathe 2.4s ease-in-out infinite !important; }
+  :root .kk-spin.kk-spin { border-color: var(--mark); }
+  :root .kk-run.kk-run::after, :root .kk-flow.kk-flow::after, :root .kk-pulse.kk-pulse::after, :root[data-busy] .kk-bar.kk-bar::after { content: none; }
+}
+@keyframes kk-breathe { 50% { opacity: .35; } }

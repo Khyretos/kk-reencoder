@@ -148,14 +148,20 @@
     els['job-list'].replaceChildren(...jobs.map(j => {
       const p = Math.min(100, j.percent || 0);
       const c = old.get(j.path) || h('button', { type: 'button', class: 'jobcard', data: { path: j.path }, title: 'Open this series', onclick: () => openSeries(`${j.library}/${j.folder}`) },
-        h('span', { class: 'job-head' }, h('strong', null, titleOf({ name: j.folder })), h('b', { class: 'job-pct' })),
+        h('span', { class: 'job-head' }, h('i', { class: 'kk-spin', 'aria-hidden': 'true' }), h('strong', null, titleOf({ name: j.folder })), h('b', { class: 'job-pct' })),
         h('span', { class: 'job-file muted' }, j.path.split('/').pop()),
         h('span', { class: 'bar' }, h('span', { class: 'fill' })),
         h('span', { class: 'job-info muted' }));
+      const quiet = state.paused ? 0 : KKShell.quietFor(j);
+      const moving = !state.paused && !quiet;
+      c.classList.toggle('kk-run', moving);
+      c.classList.toggle('stuck', !!quiet);
+      c.querySelector('.fill').classList.toggle('kk-flow', moving);
       c.querySelector('.job-pct').textContent = Math.round(p) + '%';
       c.querySelector('.fill').style.width = p + '%';
       const info = [state.paused ? `paused (${j.phase})` : j.phase];
-      if (!state.paused && j.fps > 0) info.push(Math.round(j.fps) + ' fps');
+      if (quiet) info.push(`no progress for ${Math.floor(quiet / 60)} min`);
+      else if (!state.paused && j.fps > 0) info.push(Math.round(j.fps) + ' fps');
       if (j.eta_s > 0) info.push(Math.ceil(j.eta_s / 60) + ' min left');
       c.querySelector('.job-info').textContent = info.join(' · ');
       const use = [];
@@ -193,7 +199,7 @@
       const n = pool.filter(test).length;
       if (!n && key !== state.filter && key !== 'all') return '';
       return h('button', { type: 'button', class: 'chip', data: { key }, 'aria-pressed': String(key === state.filter), onclick: () => setFilter(key === state.filter ? 'all' : key) },
-        dot && h('i', { class: `dot ${dot === 'live' ? 'live' : 'd-' + dot}` }), label, h('b', null, num(n)));
+        dot && h('i', { class: `dot ${dot === 'live' ? (n && !state.paused ? 'live kk-pulse' : 'live') : 'd-' + dot}` }), label, h('b', null, num(n)));
     }));
     if (had) { const b = els.filter.querySelector(`[data-key="${had}"]`); if (b) b.focus(); }
   }
@@ -243,7 +249,7 @@
   function statusOf(f) {
     // dot, words, and one line of detail
     const st = stateOf(f);
-    if (f.running > 0) return ['live', 'Encoding', `${num(left(f))} of ${plural(f.files, 'file')} left`];
+    if (f.running > 0) return [state.paused ? 'live' : 'live kk-pulse', state.paused ? 'Paused' : 'Encoding', `${num(left(f))} of ${plural(f.files, 'file')} left`];
     if (st === 'ready') return ['d-wait', 'Ready to confirm', plural(f.staged, 'file')];
     if (st === 'finalize') return ['d-wait', 'Ready to finalize', `frees ${bytes(f.confirmed_bytes || 0)}`];
     if (st === 'skipped') return ['d-skip', 'Skipped', plural(f.files, 'file')];

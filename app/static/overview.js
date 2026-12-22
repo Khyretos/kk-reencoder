@@ -12,7 +12,7 @@
     const { bytes: fmtBytes, h, pct } = KKUi;
     let days = Number(KKUi.recall('rx-range', '0'));
 
-    // chart colours come from the theme (kk-theme.css, kk-ui.css), read again when it changes
+    // chart colours come from the theme (kk-theme.css, kk-tool.css), read again when it changes
     function palette() {
         const st = getComputedStyle(document.documentElement);
         const v = name => st.getPropertyValue(name).trim();
