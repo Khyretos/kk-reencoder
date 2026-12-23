@@ -98,12 +98,11 @@ dialog.ask div { display: flex; justify-content: flex-end; gap: 8px; margin-top:
 @media (max-width: 760px) {
   .appbar { flex-wrap: wrap; padding-block: 8px 0; }
   .appbar .tabs { order: 3; width: 100%; margin: 0 calc(var(--gut) * -1); padding: 0 calc(var(--gut) - 14px); width: calc(100% + var(--gut) * 2); height: 42px; border-top: 1px solid var(--line); overflow-x: auto; }
-  .btn, .chip, :is(.field, input[type=search], input[type=number], select, textarea):hover { border-color: color-mix(in srgb, var(--kk-v) 70%, var(--line-2)); }
-.field, input[type=search], input[type=number], select { min-height: 42px; }
+  .btn, .chip, .field, input[type=search], input[type=number], select { min-height: 42px; }
   .btn.icon, .appbar .kk-pick > button { width: 42px; }
   .appbar .kk-pick > button { height: 42px; }
   .btn.small { min-height: 38px; } .btn.icon.small { width: 38px; }
   input[type=search], input[type=number], select { font-size: 16px; }
 }
-:root.kk-still :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+:root.kk-still *, :root.kk-still *::before, :root.kk-still *::after { animation: none !important; transition: none !important; }
 @media (forced-colors: active) { .dot, .bar .fill, .segbar > * { forced-color-adjust: none; } }

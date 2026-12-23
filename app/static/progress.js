@@ -53,7 +53,7 @@
   window.KKProgress = {
     pct, segbar, SEGMENTS, total,
     render(el, libs, chosen, pick) {
-      if (!libs || !libs.length) { el.replaceChildren(h('p', { class: 'muted' }, 'No libraries scanned yet.')); return; }
+      if (!libs || !libs.length) { delete el.dataset.sig; el.replaceChildren(h('p', { class: 'muted' }, 'No libraries scanned yet.')); return; }
       const sig = JSON.stringify([libs, chosen]);   // the same figures: the tile under the mouse stays as it is
       if (el.dataset.sig === sig) return;
       el.dataset.sig = sig;

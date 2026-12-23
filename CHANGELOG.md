@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.5
+
+- With the Animations switch off, the last small movements stop too, such as the knob of a switch. Running work still pulses.
+- On a phone, buttons and filters are as big as they were meant to be, and no longer look as if the mouse is on them.
+- "No libraries scanned yet" goes away as soon as the libraries are back.
+
 ## 1.1.4
 
 - Taking a series out of the queue says so when it did not work, instead of saying it is out.
