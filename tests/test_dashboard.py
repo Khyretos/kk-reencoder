@@ -2,6 +2,7 @@
 and waiting files leaving the queue when their codec or height is no longer selected."""
 
 import os
+import re
 import sys
 import unittest
 
@@ -100,6 +101,16 @@ class Dashboard(unittest.TestCase):
         self.assertEqual(self.worker.scans, 1)
         self.app.set_settings({"target_vmaf": 94})
         self.assertEqual(self.worker.scans, 1)  # only codec / height changes start a scan
+
+
+class Look(unittest.TestCase):
+    def test_no_pseudo_element_inside_is(self):
+        """A browser drops ::before and ::after inside :is(), so that part of the rule does nothing."""
+        static = os.path.join(os.path.dirname(__file__), "..", "app", "static")
+        for name in sorted(n for n in os.listdir(static) if n.endswith(".css")):
+            with open(os.path.join(static, name), encoding="utf-8") as f:
+                css = re.sub(r"/\*.*?\*/", "", f.read(), flags=re.S)
+            self.assertEqual(re.findall(r":is\([^(){}]*::[^{}]*", css), [], name)
 
 
 if __name__ == "__main__":
